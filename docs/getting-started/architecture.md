@@ -2,7 +2,7 @@
 
 The Home Network Management System (HNMS) is designed as a modular, high-performance monitoring suite. It leverages a modern asynchronous backend and a reactive frontend to provide real-time visibility into local network environments.
 
-![Dashboard Overview](img/dashboard.png)
+![Dashboard Overview](../img/dashboard.png)
 
 ## ✨ Key Features
 
@@ -25,35 +25,35 @@ The Home Network Management System (HNMS) is designed as a modular, high-perform
 ## 📸 Gallery
 
 ### Device Management
-![Device List](img/devices.png)
+![Device List](../img/devices.png)
 *Granular control over your network inventory with vendor-specific metadata.*
 
 ### Intelligent Classification
-![Settings](img/settings.png)
+![Settings](../img/settings.png)
 *Manage how devices are identified with customizable Regex and Port rules.*
 
 ### Integrated SSH Terminal
-![SSH Terminal](img/ssh-terminal.png)
+![SSH Terminal](../img/ssh-terminal.png)
 *Direct, secure web-based shell access to your network devices.*
 
 ### High-Fidelity Device Details
-![Device Details](img/device-details.png)
+![Device Details](../img/device-details.png)
 *Sub-second precision on device availability and deep port audit history.*
 
 ### Activity & Scan History
-![Events Log](img/events.png)
+![Events Log](../img/events.png)
 *Visualize spikes in network movement and monitor hardware stability.*
 
 ### Scan Logs
-![Scans](img/scans.png)
+![Scans](../img/scans.png)
 *Full historical record of every network discovery cycle.*
 
 ### Occupancy Tracking
-![Occupancy](img/occupancy.png)
+![Occupancy](../img/occupancy.png)
 *Track which devices are home or away over time.*
 
 ### Home Assistant Discovery
-![HA Discovery](img/HA%20Dsicovery.png)
+![HA Discovery](../img/HA%20Dsicovery.png)
 *HNMS auto-registers devices as binary sensors in Home Assistant via MQTT Discovery.*
 
 ---

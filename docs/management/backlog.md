@@ -1,6 +1,6 @@
 # IPLoom Project Backlog
 
-Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management-System`, `iploom.github.io`, `Test-Suite`).
+Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management-System`, `docs`, `Test-Suite`).
 
 ---
 
@@ -26,16 +26,16 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 
 ---
 
-## P2 — Documentation Gaps (`iploom.github.io`)
+## P2 — Documentation Gaps (`IPLoom/docs` / Read the Docs)
 
-- [x] **Fix `DocViewer.vue` sidebar**: Added `tailscale_integration` and `mobile_app` to `menuItems`.
-- [x] **Fix & expand `docs/api_reference.md`**: Fixed drifted paths and documented Auth, Config, Events, Security Center, Device actions, OpenWrt/AdGuard/Deco/MQTT endpoints, and System constants.
-- [x] **Update `docs/database_schema.md`**: Documented remaining 11 tables + separate `dns_db` (`dns_domains`, `dns_logs`).
+- [x] **Migrate docs to Read the Docs (MkDocs Material)**: Replaced custom Vue `DocViewer.vue` / GitHub Pages with `.readthedocs.yaml` + `mkdocs.yml`, organized docs into `getting-started/`, `features/`, `integrations/`, `developer/`, and wired integration setup guides + RTD links into IPLoom UI (`Settings.vue`, `Integrations.vue`).
+- [x] **Fix & expand `docs/developer/api-reference.md`**: Fixed drifted paths and documented Auth, Config, Events, Security Center, Device actions, OpenWrt/AdGuard/Deco/MQTT endpoints, and System constants.
+- [x] **Update `docs/developer/database-schema.md`**: Documented remaining 11 tables + separate `dns_db` (`dns_domains`, `dns_logs`).
 - [ ] **Add feature docs**: Security Center, Network Topology Map, Occupancy view, Custom Brand/Device Assets, SSH Terminal, System Backup/Restore, Notifications.
-- [x] **Expand `IPLoom-Home-Network-Management-System/README.md`**: Added Docker GHCR quickstart, local dev setup, and release workflow.
+- [x] **Expand `IPLoom-Home-Network-Management-System/README.md`**: Added Docker GHCR quickstart, local dev setup, release workflow, and Read the Docs links.
 - [ ] **Repo cleanup**:
-  - Push pending commit (`11dc445`) in `iploom.github.io`.
   - Delete unused `DOCKER_USERNAME` / `DOCKER_PASSWORD` secrets in GitHub repo settings.
+  - Disable legacy GitHub Pages in `IPLoom/docs` repo settings.
 
 ---
 

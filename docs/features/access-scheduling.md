@@ -63,7 +63,7 @@ The system uses a tiered priority resolver to determine the final state. A devic
 ### Schedule Not Applying
 - **Time Sync**: Ensure both the IPLoom server and your OpenWRT router have synchronized time (NTP).
 - **Integration Status**: Check the **Integrations** page to ensure the OpenWRT connection is healthy.
-- **Permissions**: Ensure the router user has `uci` and `conntrack` execution permissions (see [OpenWrt Integration](./openwrt_integration.md)).
+- **Permissions**: Ensure the router user has `uci` and `conntrack` execution permissions (see [OpenWrt Integration](../integrations/openwrt.md)).
 
 ### Device Still Has Internet During Block
 - Standard firewall rules only block *new* connections.

@@ -1,8 +1,9 @@
 site_name: IPLoom Documentation
-site_description: Home Network Monitoring, Discovery, and Security Suite
+site_description: Local-first home network monitoring, discovery, and security suite
 site_url: https://iploom.readthedocs.io/en/latest/
-repo_url: https://github.com/IPLoom/IPLoom-Home-Network-Management-System
-repo_name: IPLoom/IPLoom-Home-Network-Management-System
+repo_url: https://github.com/IPLoom/docs
+repo_name: IPLoom/docs
+edit_uri: edit/master/docs/
 
 docs_dir: docs
 exclude_docs: |
@@ -15,26 +16,34 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
+      primary: black
       accent: blue
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
+      primary: black
       accent: blue
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
   features:
+    - navigation.instant
+    - navigation.tracking
     - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
+    - navigation.indexes
+    - navigation.path
     - navigation.top
     - navigation.footer
     - search.suggest
     - search.highlight
+    - search.share
     - content.code.copy
+    - content.action.edit
+    - content.action.view
     - toc.follow
 
 plugins:
@@ -49,6 +58,9 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.inlinehilite
   - pymdownx.highlight:
       anchor_linenums: true
@@ -60,24 +72,34 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/IPLoom/IPLoom-Home-Network-Management-System
+      name: IPLoom Application Repository
+    - icon: fontawesome/solid/book
+      link: https://iploom.readthedocs.io/
+      name: IPLoom Read the Docs
+
 nav:
   - Home: index.md
   - Getting Started:
-      - Installation & Setup: setup_guide.md
-      - Architecture Overview: architecture.md
-      - Mobile Application: mobile_app.md
+      - Installation & Setup: getting-started/installation.md
+      - Architecture Overview: getting-started/architecture.md
+      - Mobile Application: getting-started/mobile-app.md
   - Core Features:
-      - Scanning Engine: scanning_engine.md
-      - Device Classification: classification_rules.md
-      - Internet Access Scheduling: internet_access_scheduling.md
-      - Internet Data Quotas: internet_data_quotas.md
+      - Scanning Engine: features/scanning-engine.md
+      - Device Classification: features/device-classification.md
+      - Internet Access Scheduling: features/access-scheduling.md
+      - Internet Data Quotas: features/data-quotas.md
   - Integrations:
-      - MQTT & Home Assistant: mqtt_integration.md
-      - Home Assistant Discovery: home_assistant_integration.md
-      - OpenWrt Router: openwrt_integration.md
-      - AdGuard Home: adguard_integration.md
-      - TP-Link Deco Mesh: deco_integration.md
-      - Tailscale VPN: tailscale_integration.md
+      - integrations/index.md
+      - MQTT Broker: integrations/mqtt.md
+      - Home Assistant: integrations/home-assistant.md
+      - OpenWrt Router: integrations/openwrt.md
+      - AdGuard Home: integrations/adguard.md
+      - TP-Link Deco Mesh: integrations/deco.md
+      - Tailscale VPN: integrations/tailscale.md
   - Developer:
-      - API Reference: api_reference.md
-      - Database Schema: database_schema.md
+      - API Reference: developer/api-reference.md
+      - Database Schema: developer/database-schema.md

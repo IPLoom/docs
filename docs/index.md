@@ -1,33 +1,53 @@
 # IPLoom Documentation
 
-Welcome to the official documentation for **IPLoom** — a local-first network monitoring, device discovery, and security suite for the modern home.
+[![Build, Test & Publish](https://github.com/IPLoom/IPLoom-Home-Network-Management-System/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/IPLoom/IPLoom-Home-Network-Management-System/actions/workflows/docker-publish.yml)
+[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FIPLoom%2FIPLoom-Home-Network-Management-System%2Fmaster%2FVERSION&search=(.*)&replace=v%241&label=version&color=0f172a)](https://github.com/IPLoom/IPLoom-Home-Network-Management-System/blob/master/VERSION)
+[![GHCR](https://img.shields.io/badge/ghcr.io-iploom%2Fiploom-0f172a?logo=github)](https://github.com/IPLoom/IPLoom-Home-Network-Management-System/pkgs/container/iploom)
+[![Documentation Status](https://readthedocs.org/projects/iploom/badge/?version=latest)](https://iploom.readthedocs.io/en/latest/?badge=latest)
 
-## Getting Started
+**IPLoom** is a local-first network monitoring, device discovery, and security suite for the modern home — built with FastAPI, DuckDB, and Vue 3.
 
-- **[Installation & Setup](setup_guide.md)** — Deploy IPLoom via Docker or local setup.
-- **[Architecture Overview](architecture.md)** — Tech stack, data flow, and system design.
-- **[Mobile Application](mobile_app.md)** — Companion client with built-in SSH terminal.
+<div class="grid cards" markdown>
 
-## Core Features
+-   :material-rocket-launch:{ .lg .middle } **Getting Started**
 
-- **[Scanning Engine](scanning_engine.md)** — Layer 2 ARP discovery, ping sweeps, and port scanning.
-- **[Device Classification](classification_rules.md)** — Rule-based hardware identification.
-- **[Internet Access Scheduling](internet_access_scheduling.md)** — Recurring time-window blocking rules.
-- **[Internet Data Quotas](internet_data_quotas.md)** — Per-device bandwidth limits and enforcement.
+    ---
 
-## Integrations
+    Deploy IPLoom via Docker or local setup, explore the architecture, and connect the mobile client.
 
-Connect IPLoom to your router, DNS server, mesh Wi-Fi, VPN, and smart home:
+    [:octicons-arrow-right-24: Installation & Setup](getting-started/installation.md)
 
-| Integration | Capabilities | Guide |
-| :--- | :--- | :--- |
-| **MQTT & Home Assistant** | Real-time presence publishing and HA MQTT Discovery | [MQTT Guide](mqtt_integration.md) · [HA Guide](home_assistant_integration.md) |
-| **OpenWrt Router** | DHCP leases, `nlbwmon` traffic stats, instant device blocking | [OpenWrt Guide](openwrt_integration.md) |
-| **AdGuard Home** | DNS query analytics, per-device query & block metrics | [AdGuard Guide](adguard_integration.md) |
-| **TP-Link Deco Mesh** | Wi-Fi RSSI history, frequency bands, mesh node topology | [Deco Guide](deco_integration.md) |
-| **Tailscale VPN** | Overlay tailnet node tracking and trust auditing | [Tailscale Guide](tailscale_integration.md) |
+-   :material-radar:{ .lg .middle } **Core Features**
 
-## Developer Resources
+    ---
 
-- **[API Reference](api_reference.md)** — REST endpoints and payload schemas.
-- **[Database Schema](database_schema.md)** — DuckDB tables and historical metrics layout.
+    Layer 2 ARP discovery, automatic device classification, access schedules, and data quotas.
+
+    [:octicons-arrow-right-24: Scanning Engine](features/scanning-engine.md)
+
+-   :material-puzzle:{ .lg .middle } **Integrations**
+
+    ---
+
+    Connect OpenWrt, AdGuard Home, TP-Link Deco, Tailscale VPN, MQTT, and Home Assistant.
+
+    [:octicons-arrow-right-24: Browse Integrations](integrations/index.md)
+
+-   :material-code-braces:{ .lg .middle } **Developer Reference**
+
+    ---
+
+    REST API endpoints, payload schemas, and DuckDB time-series storage architecture.
+
+    [:octicons-arrow-right-24: API Reference](developer/api-reference.md)
+
+</div>
+
+## Quick Navigation
+
+| Section | Guides |
+| :--- | :--- |
+| **Getting Started** | [Installation & Setup](getting-started/installation.md) · [Architecture](getting-started/architecture.md) · [Mobile App](getting-started/mobile-app.md) |
+| **Core Features** | [Scanning Engine](features/scanning-engine.md) · [Device Classification](features/device-classification.md) · [Access Scheduling](features/access-scheduling.md) · [Data Quotas](features/data-quotas.md) |
+| **Integrations** | [MQTT](integrations/mqtt.md) · [Home Assistant](integrations/home-assistant.md) · [OpenWrt](integrations/openwrt.md) · [AdGuard Home](integrations/adguard.md) · [TP-Link Deco](integrations/deco.md) · [Tailscale](integrations/tailscale.md) |
+| **Developer** | [API Reference](developer/api-reference.md) · [Database Schema](developer/database-schema.md) |

@@ -91,3 +91,13 @@ Tracks key engineering and operational decisions for IPLoom.
   3. **Midnight sequential maintenance**: at local `00:00`, run rollup/prune + post-prune `CHECKPOINT` (main + DNS DB), then selectively compact only DB(s) with deleted rows via `COPY FROM DATABASE` + atomic `os.replace()` (`DUCKDB_THREADS=1`, draining `NotificationWorker`, skipping on active scans or <1.1× free disk space).
   4. **Concurrency & observability**: serialize maintenance via `maintenance_lock` (`409 Conflict` on overlapping manual triggers), log every step to `system.jsonl` + `log_task_event`, and expose `GET /api/v1/system/storage`, `POST /api/v1/system/prune`, and `POST /api/v1/system/compact` in Settings UI.
 - **Consequences:** Bounded SD card footprint, preserved time-of-day analytics over 30–90+ days, zero idle writes on quiet nights, and safe manual/automated compaction on ARM hosts.
+
+---
+
+## ADR-009: Migrate Documentation to MkDocs Material on Read the Docs
+
+- **Date:** 2026-12-19
+- **Status:** Accepted
+- **Context:** The custom Vue 3 `DocViewer` SPA on `iploom.github.io` lacked search, section hierarchy, TOC navigation, and required manual Vite rebuilds committed to git.
+- **Decision:** Rename repo to `IPLoom/docs`, remove the custom Vue SPA and built `assets/`, configure MkDocs Material (`primary: black`) with `.readthedocs.yaml` (`https://iploom.readthedocs.io/`), organize content under `getting-started/`, `features/`, `integrations/`, and `developer/` (excluding `management/**`), and centralize in-app docs links in `ui/src/config/integrationDocs.js`.
+- **Consequences:** Automatic webhook builds on push, full-text search, clean URLs, Mermaid + GFM alert support, zero frontend doc-viewer maintenance, and contextual setup guides inside Settings and Integrations pages.

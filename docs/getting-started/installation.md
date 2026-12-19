@@ -4,26 +4,9 @@ IPLoom is designed to be flexible. You can run it as a production-ready Docker c
 
 ## 📱 Mobile App (Android Companion)
 
-Download the official Android mobile application:
+Install the companion Android app for real-time presence tracking, push notifications, and local SSH terminal management.
 
-<div class="download-card">
-  <div class="download-icon-wrapper">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <rect x="5" y="2" width="14" height="20" rx="2" ry="2" stroke-width="2"></rect>
-      <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2" stroke-linecap="round"></line>
-    </svg>
-  </div>
-  <div class="download-info-wrapper">
-    <h4>Android Companion App</h4>
-    <p>Install the companion app for real-time presence tracking, push notifications, and local SSH terminal management.</p>
-  </div>
-  <a href="./iploom-mobile.apk" download class="download-action-btn">
-    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-    </svg>
-    Download APK
-  </a>
-</div>
+[:material-download: Download Android APK](../assets/iploom-mobile.apk){ .md-button .md-button--primary }
 
 ---
 

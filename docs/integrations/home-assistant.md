@@ -2,7 +2,7 @@
 
 IPLoom integrates natively with Home Assistant via **MQTT Discovery**, automatically registering every device on your network as a trackable entity — no manual YAML configuration required.
 
-![Home Assistant Discovery](img/HA%20Dsicovery.png)
+![Home Assistant Discovery](../img/HA%20Dsicovery.png)
 
 ---
 
@@ -19,7 +19,7 @@ Home Assistant's MQTT integration picks these up instantly via its standard disc
 
 ## Prerequisites
 
-- MQTT must be **enabled and connected** in IPLoom Settings. See the [MQTT Integration Guide](./mqtt_integration.md).
+- MQTT must be **enabled and connected** in IPLoom Settings. See the [MQTT Integration Guide](./mqtt.md).
 - Home Assistant must have the **MQTT Integration** installed and connected to the same broker.
 - In Home Assistant: `Settings → Devices & Services → MQTT` — ensure it is configured and listening.
 
