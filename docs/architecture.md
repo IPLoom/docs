@@ -147,7 +147,7 @@ graph TD
 - **Database**: [DuckDB](https://duckdb.org/)
     - Chosen for its exceptional analytical performance.
     - Enables high-speed historical tracking and complex queries over device uptime and events.
-    - Persistent storage via a single file (`network_scanner.duckdb`).
+    - Persistent storage under `/data` (`final_scanner.duckdb` for core inventory + `dns_logs.duckdb` for DNS analytics).
 
 ## Communication Patterns
 

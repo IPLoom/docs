@@ -56,35 +56,41 @@ Configure the container behavior using these environment variables:
 | `APP_ENV` | `production` | Set to `development` for debug logging. |
 | `SECRET_KEY` | *(auto-generated)* | JWT signing secret. If unset, a random key is generated and persisted to `/data/.secret_key`. |
 | `CORS_ORIGINS` | `http://localhost,http://localhost:5173` | Comma-separated list of allowed CORS origins. |
-| `DB_PATH` | `/data/network_scanner.duckdb` | Path to the database file inside the container. |
+| `DB_PATH` | `/data/final_scanner.duckdb` | Path to the database file inside the container. |
 | `DB_SCHEMA_PATH` | `app/schema.sql` | Path to the schema file inside the container. |
-| `WORKERS` | `1` | Number of concurrent scan workers (1 is recommended for Raspberry Pi). |
+| `DUCKDB_THREADS` | `1` | DuckDB worker threads (`1` recommended for Raspberry Pi / ARM). |
+| `WORKERS` | `1` | Number of Uvicorn workers (`1` recommended for Raspberry Pi). |
+| `TZ` | `UTC` | Container timezone (e.g., `Asia/Kolkata`, `America/New_York`). |
 
 ### 3. Docker Compose
 Create a `docker-compose.yml` file:
 
 ```yaml
-version: '3.8'
 services:
   iploom:
     image: ghcr.io/iploom/iploom:latest
     container_name: iploom
-    network_mode: host # Required for Scapy discovery
+    network_mode: host # Required for Scapy discovery (ports: is ignored in host mode)
     volumes:
-      - ./iploom_data:/data
+      - ./data:/data
     environment:
+      - TZ=UTC
       - APP_ENV=production
-      - DB_PATH=/data/network_scanner.duckdb
+      - DB_PATH=/data/final_scanner.duckdb
+      - DUCKDB_THREADS=1
     restart: unless-stopped
 ```
 
 ### 4. Persistent Storage
-To preserve your device history and configuration across container updates, map a local directory to `/data`:
+All persistent state (`final_scanner.duckdb`, `dns_logs.duckdb`, `.secret_key`, `assets/`, `system.jsonl`, `discovery.json`) is stored under **`/data`** inside the container. Map a single host directory to `/data`:
 
 ```yaml
 volumes:
-  - ./iploom_data:/data
+  - ./data:/data
 ```
+
+> [!NOTE]
+> Avoid mounting to `/app/data` or leaving `/data` unmapped — Docker will auto-create an anonymous volume for `/data`.
 
 ### 5. Networking Requirements (Linux)
 The scanner requires raw socket access to perform ARP requests.
@@ -96,7 +102,7 @@ The scanner requires raw socket access to perform ARP requests.
 
 ### 6. Launch
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 Access the UI at `http://localhost` (port 80).
 

@@ -151,7 +151,7 @@ Since DuckDB is a file-based database, you can inspect it manually using the Duc
 
 ```bash
 # Inside the container or data directory
-duckdb network_scanner.duckdb
+duckdb /data/final_scanner.duckdb
 
 # Example Query: Top 5 devices by open port count
 SELECT display_name, json_array_length(open_ports) as ports 
