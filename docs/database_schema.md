@@ -110,6 +110,26 @@ Stores data consumption metrics gathered from integrations like **OpenWrt**.
 - `rx_bytes` / `tx_bytes`: Cumulative data transferred.
 - `down_rate` / `up_rate`: Current speed at the time of sync.
 
+### Additional Core & Integration Tables
+| Table | Purpose |
+| :--- | :--- |
+| `config` | Key-value runtime settings (subnets, scan intervals, MQTT, onboarding state). |
+| `users` | Admin user accounts (`username`, bcrypt `hashed_password`, `is_active`, `region`). |
+| `device_ports` | Deduplicated open ports, protocols, services, and banners discovered per device. |
+| `scan_schedules` | Recurring background scan schedules. |
+| `classification_rules` | Built-in and custom device classification rules (hostname, vendor, ports, icon, priority). |
+| `device_discovery_sources` | Provenance tracking showing which scanners/integrations observed each device. |
+| `integrations` | Stored configuration and enabled state for OpenWrt, AdGuard Home, TP-Link Deco, and Tailscale. |
+| `vpn_nodes` | Imported remote overlay nodes (e.g., Tailscale) with IP, OS, client version, and trust state. |
+| `wifi_signal_history` | Historical Wi-Fi RSSI / band telemetry collected from Deco and OpenWrt integrations. |
+| `notifications` | Persistent alert log (new devices, scans, policy events) with read/unread state. |
+| `custom_assets` | Uploaded and seeded brand/device icon metadata. |
+
+### Separate DNS Analytics Database (`dns_db`)
+High-volume AdGuard Home DNS query logs are stored in a dedicated DuckDB database (`dns_logs.duckdb`) to isolate write volume from the main inventory DB:
+- `dns_domains`: Normalized domain dictionary (`id`, `domain`).
+- `dns_logs`: Per-query records linked to `device_id`, `domain_id`, query type, blocked status, and timestamp.
+
 ## Performance Optimization
 
 IPLoom uses specialized indexes to ensure that historical queries remain fast even after months of data collection:

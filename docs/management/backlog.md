@@ -6,7 +6,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 
 ## P0 — Security & Hygiene
 
-- [ ] **WebSocket auth parity**: Validate user existence and `is_active` in DB for `/api/v1/ssh/ws/{ip}` and `/api/v1/notifications/ws` (currently JWT-signature-only via query string).
+- [x] **WebSocket auth parity**: Shared `verify_ws_token` in `backend/app/core/auth.py` validates user existence and `is_active` in DB for `/api/v1/ssh/ws/{ip}` and `/api/v1/notifications/ws`.
 - [ ] **SSH host-key handling**: Replace unconditional `paramiko.AutoAddPolicy()` in `backend/app/routers/ssh.py` with trust-on-first-use or explicit host-key confirmation.
 - [x] **Untrack `backend/.env`**: Replaced tracked `backend/.env` with `backend/.env.example` (`backend/.env` kept locally and ignored).
 
@@ -14,39 +14,25 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 
 ## P1 — CI/CD & Test Coverage Gaps
 
-- [ ] **Add CI test & build gates**: Update `.github/workflows/docker-publish.yml` (or add `ci.yml`) to run `Test-Suite` (`pytest`) and `ui` build (`npm run build`) before publishing Docker images.
+- [x] **Add CI test & build gates**: Added `test` job in `.github/workflows/docker-publish.yml` running `Test-Suite` (`pytest`) + `ui` (`npm ci && npm run build`) on push/PR before publishing to GHCR.
 - [ ] **Add UI test & lint tooling**: Configure Vitest + ESLint in `ui/package.json` (currently zero frontend tests or lint scripts).
-- [ ] **Document & pin `Test-Suite`**: Add `README.md` and `requirements.txt` to `Test-Suite`.
-- [ ] **API coverage for untested routers**:
-  - `classification.py` (CRUD)
-  - `discovery.py` (`/scan`, `/scan/stream`)
-  - `events.py` (`/`, `/stats`, `/device/{id}`, `/count`, `/fidelity`)
-  - `logs.py` (`GET`/`DELETE`) & `task_events.py` (`GET`)
-  - `notifications.py` (REST list/unread-count/mark-read + WebSocket)
-  - `topology.py` (`GET /`)
-  - `assets.py` (valid upload, `GET`, `DELETE`)
-  - `system.py` (`GET /constants`)
-  - `mqtt.py` (`/status`, `/test`) & `ssh.py` (WebSocket auth rejection)
-- [ ] **Fill partial test coverage**:
-  - `internet_schedules.py`: API CRUD endpoints (only overnight unit helper is tested).
-  - `internet_quotas.py`: `GET /status`, `DELETE`, `POST /reset`.
-  - `analytics.py`: `/dns/*` and `/security/*` (`untrusted`, `blocked`, `new-devices`, `risky-ports`).
-  - `devices.py`: `PUT`, `POST /onboard` happy path, `POST /{id}/lookup-vendor`, `GET /{id}/access-status`.
-  - `integrations/*`: OpenWrt block/unblock/reserve/unreserve/data, Deco sync/signal-history/data, AdGuard protection/sync/data, Tailscale sync/devices CRUD.
-  - `services/policy.py`: Priority resolution tests (Manual Override > Schedule > Quota).
-  - `auth.py`: `POST /onboarding-complete`.
+- [x] **Document & pin `Test-Suite`**: Added `README.md` and `requirements.txt` to `Test-Suite`.
+- [x] **API coverage for untested routers** (`test_coverage_gaps.py`):
+  - `classification.py` (CRUD), `events.py`, `logs.py`, `task_events.py`, `notifications.py` (REST + WS), `topology.py`, `assets.py` (upload/list/delete), `system.py` (`/constants`), `mqtt.py` (`/status`), `ssh.py` (WS auth).
+  - Remaining: `discovery.py` (`/scan`, `/scan/stream`), `mqtt.py` (`/test`).
+- [ ] **Fill remaining partial test coverage**:
+  - Completed in `test_coverage_gaps.py`: `internet_schedules.py` CRUD, `internet_quotas.py` (`/status`, `/reset`, `DELETE`), `analytics.py` (`/security/*`, `/dns/*`), `devices.py` (`PUT`, `/onboard`, `/access-status`), `auth.py` (`/onboarding-complete`), `integrations/*` data endpoints, `services/policy.py` priority resolution.
+  - Remaining: `devices.py` (`/lookup-vendor`), `integrations/*` mutating action endpoints (OpenWrt block/reserve, Deco/AdGuard/Tailscale sync).
 
 ---
 
 ## P2 — Documentation Gaps (`iploom.github.io`)
 
-- [ ] **Fix `DocViewer.vue` sidebar**: Add missing `tailscale_integration` and `mobile_app` entries to `menuItems` (both `.md` files exist in `docs/` but are hidden from navigation).
-- [ ] **Fix & expand `docs/api_reference.md`**:
-  - Fix incorrect/nonexistent paths: `PATCH /devices/{id}/status` -> OpenWrt block/unblock + `access-status`; `POST /scans/trigger` -> `POST /scans/`; `/classification/rules` -> `/classification/`; `GET /integrations/deco/nodes` -> `GET /integrations/deco/data`.
-  - Document missing endpoints: Auth, Config, Events, Security Center analytics, Device export/import/onboard/lookup-vendor/access-status, OpenWrt DHCP reserve/unreserve, AdGuard protection/sync, System constants.
-- [ ] **Update `docs/database_schema.md`**: Document remaining tables (`config`, `users`, `device_ports`, `scan_schedules`, `classification_rules`, `device_discovery_sources`, `vpn_nodes`, `integrations`, `wifi_signal_history`, `notifications`, `custom_assets`) plus separate DNS DB (`dns_domains`, `dns_logs`).
+- [x] **Fix `DocViewer.vue` sidebar**: Added `tailscale_integration` and `mobile_app` to `menuItems`.
+- [x] **Fix & expand `docs/api_reference.md`**: Fixed drifted paths and documented Auth, Config, Events, Security Center, Device actions, OpenWrt/AdGuard/Deco/MQTT endpoints, and System constants.
+- [x] **Update `docs/database_schema.md`**: Documented remaining 11 tables + separate `dns_db` (`dns_domains`, `dns_logs`).
 - [ ] **Add feature docs**: Security Center, Network Topology Map, Occupancy view, Custom Brand/Device Assets, SSH Terminal, System Backup/Restore, Notifications.
-- [ ] **Expand `IPLoom-Home-Network-Management-System/README.md`**: Add quickstart, `docker-compose` snippet, and local dev setup (currently a 3-line stub).
+- [x] **Expand `IPLoom-Home-Network-Management-System/README.md`**: Added Docker GHCR quickstart, local dev setup, and release workflow.
 - [ ] **Repo cleanup**:
   - Push pending commit (`11dc445`) in `iploom.github.io`.
   - Delete unused `DOCKER_USERNAME` / `DOCKER_PASSWORD` secrets in GitHub repo settings.
@@ -56,8 +42,9 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 ## P3 — Tech Debt & Product Roadmap
 
 ### Tech Debt
-- [ ] **Migrate FastAPI lifespan**: Replace deprecated `@app.on_event("startup")` / `@app.on_event("shutdown")` in `backend/app/main.py` with `lifespan` async context manager.
-- [ ] **Migrate Pydantic v2 `ConfigDict`**: Replace deprecated class-based `Config` in `core/config.py`, `models/internet_schedules.py`, `models/internet_quotas.py`, and `models/classification.py`.
+- [x] **Migrate FastAPI lifespan**: Replaced deprecated `@app.on_event("startup")` / `@app.on_event("shutdown")` in `backend/app/main.py` with `lifespan` async context manager.
+- [x] **Migrate Pydantic v2 `ConfigDict` & `model_dump`**: Replaced deprecated class-based `Config` and `.dict()` in `core/config.py`, `models/internet_schedules.py`, `models/internet_quotas.py`, `models/classification.py`, and `routers/classification.py`.
+- [x] **Local dev script & compose cleanup**: Added `dev.ps1` and removed obsolete `version: "3.9"` from `docker-compose.yml`.
 - [ ] **Reconcile UI framework direction**: `ui/package.json` uses PrimeVue 4 + Tailwind, while legacy backlog listed Vuetify 3 migration — decide and standardize on one component library.
 
 ### Mobile Application (Flutter)
