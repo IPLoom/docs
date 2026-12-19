@@ -2,7 +2,7 @@
 
 IPLoom integrates natively with Home Assistant via **MQTT Discovery**, automatically registering every device on your network as a trackable entity — no manual YAML configuration required.
 
-![Home Assistant Discovery](../.img/HA%20Dsicovery.png)
+![Home Assistant Discovery](img/HA%20Dsicovery.png)
 
 ---
 

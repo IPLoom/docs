@@ -43,7 +43,7 @@ IPLoom publishes data using the following patterns:
 
 When "Home Assistant Discovery" is enabled in settings, IPLoom automatically registers every discovered device as a **`device_tracker`** entity in Home Assistant.
 
-![Home Assistant Discovery](../.img/HA%20Dsicovery.png)
+![Home Assistant Discovery](img/HA%20Dsicovery.png)
 
 > [!TIP]
 > For a full walkthrough including topic structure, discovery payloads, Lovelace cards, and automation examples, see the [Home Assistant Integration Guide](./home_assistant_integration.md).

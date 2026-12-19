@@ -1,0 +1,83 @@
+site_name: IPLoom Documentation
+site_description: Home Network Monitoring, Discovery, and Security Suite
+site_url: https://iploom.readthedocs.io/en/latest/
+repo_url: https://github.com/IPLoom/IPLoom-Home-Network-Management-System
+repo_name: IPLoom/IPLoom-Home-Network-Management-System
+
+docs_dir: docs
+exclude_docs: |
+  management/**
+
+theme:
+  name: material
+  logo: img/icon.png
+  favicon: img/icon.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search
+  - gfm-admonitions
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.inlinehilite
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation & Setup: setup_guide.md
+      - Architecture Overview: architecture.md
+      - Mobile Application: mobile_app.md
+  - Core Features:
+      - Scanning Engine: scanning_engine.md
+      - Device Classification: classification_rules.md
+      - Internet Access Scheduling: internet_access_scheduling.md
+      - Internet Data Quotas: internet_data_quotas.md
+  - Integrations:
+      - MQTT & Home Assistant: mqtt_integration.md
+      - Home Assistant Discovery: home_assistant_integration.md
+      - OpenWrt Router: openwrt_integration.md
+      - AdGuard Home: adguard_integration.md
+      - TP-Link Deco Mesh: deco_integration.md
+      - Tailscale VPN: tailscale_integration.md
+  - Developer:
+      - API Reference: api_reference.md
+      - Database Schema: database_schema.md
