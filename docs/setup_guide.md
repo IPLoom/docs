@@ -54,6 +54,8 @@ Configure the container behavior using these environment variables:
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `APP_ENV` | `production` | Set to `development` for debug logging. |
+| `SECRET_KEY` | *(auto-generated)* | JWT signing secret. If unset, a random key is generated and persisted to `/data/.secret_key`. |
+| `CORS_ORIGINS` | `http://localhost,http://localhost:5173` | Comma-separated list of allowed CORS origins. |
 | `DB_PATH` | `/data/network_scanner.duckdb` | Path to the database file inside the container. |
 | `DB_SCHEMA_PATH` | `app/schema.sql` | Path to the schema file inside the container. |
 | `WORKERS` | `1` | Number of concurrent scan workers (1 is recommended for Raspberry Pi). |

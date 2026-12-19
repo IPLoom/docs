@@ -16,6 +16,7 @@ A live, interactive Swagger UI is available at:
 | `GET` | `/devices/{id}` | Get detailed metadata for a specific device. |
 | `PATCH` | `/devices/{id}` | Update device settings (display name, trust status). |
 | `DELETE` | `/devices/{id}` | Remove a device from the inventory. |
+| `DELETE` | `/devices/` | Factory reset — remove all devices from the inventory. |
 | `PATCH` | `/devices/{id}/status` | Manually block/unblock a device (is_manual_block). |
 
 ### Discovery & Scans
@@ -38,7 +39,7 @@ A live, interactive Swagger UI is available at:
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/assets` | List uploaded custom assets (brand logos or device icons). |
-| `POST` | `/assets/upload` | Upload new logo or icon asset (multipart Form-data). |
+| `POST` | `/assets/upload` | Upload new raster logo or icon asset (multipart Form-data; PNG/JPG/WEBP/GIF/ICO only, SVG blocked, 2MB max). |
 | `DELETE` | `/assets/{id}` | Remove custom asset from server storage and database. |
 
 ### Integrations
@@ -92,9 +93,15 @@ A live, interactive Swagger UI is available at:
 | `PATCH` | `/internet-schedules/schedules/{id}` | Update or toggle an existing schedule. |
 | `DELETE` | `/internet-schedules/schedules/{id}` | Delete a schedule. |
 
+### System Backup & Restore
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/system/backup` | Download a DuckDB database backup file. |
+| `POST` | `/system/restore` | Upload and restore a DuckDB database backup file. |
+
 ## Authentication
 
-All protected API endpoints require a **Bearer JWT Token** in the `Authorization` header. You can obtain a token by authenticating via the `/auth/login` endpoint.
+All protected API endpoints require a **Bearer JWT Token** in the `Authorization` header. You can obtain a token by authenticating via the `/auth/login` endpoint. Login attempts are rate-limited (`429 Too Many Requests`), and deactivated accounts are rejected (`403 Forbidden`). Sensitive config values returned by `/config/` and `/integrations/tailscale/config` are masked as `******`.
 
 ```bash
 Authorization: Bearer <your_jwt_token>
