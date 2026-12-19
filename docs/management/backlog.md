@@ -68,3 +68,4 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [x] **WLAN Association Details from OpenWrt** (band classification, `wifi_signal_history`)
 - [x] **Network Topology Map** (`routers/topology.py` + `views/Topology.vue`)
 - [x] **P0–P2 Security, Feature & Stability Hardening** (CORS, SVG XSS block, MAC/nmap validation, secret masking, login rate limit, backup/restore, Docker hardening)
+- [x] **Configurable Data Retention, Hourly Rollups, Checkpointing & Compaction** (`services/maintenance/{retention,compaction,scheduler}.py`, `POST /api/v1/system/{prune,compact}`, midnight maintenance sequence, 5 per-category retention settings + Compact DB UI in `Settings.vue`, `test_retention.py`)

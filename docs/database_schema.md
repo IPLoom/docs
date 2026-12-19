@@ -124,11 +124,14 @@ Stores data consumption metrics gathered from integrations like **OpenWrt**.
 | `wifi_signal_history` | Historical Wi-Fi RSSI / band telemetry collected from Deco and OpenWrt integrations. |
 | `notifications` | Persistent alert log (new devices, scans, policy events) with read/unread state. |
 | `custom_assets` | Uploaded and seeded brand/device icon metadata. |
+| `device_traffic_hourly` | Hourly bandwidth rollups (`device_id`, `hour`, `rx_bytes`, `tx_bytes`, `down_rate`, `up_rate`, `samples`) aggregated from `device_traffic_history` after 7 days. |
+| `wifi_signal_hourly` | Hourly Wi-Fi signal rollups (`device_id`, `hour`, `min/avg/max_rssi`, `band`, `mesh_node`, `samples`) aggregated from `wifi_signal_history` after 7 days. |
 
 ### Separate DNS Analytics Database (`dns_db`)
 High-volume AdGuard Home DNS query logs are stored in a dedicated DuckDB database (`dns_logs.duckdb`) to isolate write volume from the main inventory DB:
-- `dns_domains`: Normalized domain dictionary (`id`, `domain`).
+- `dns_domains`: Normalized domain dictionary (`id`, `domain`); orphan domains are pruned automatically when no longer referenced by `dns_logs`.
 - `dns_logs`: Per-query records linked to `device_id`, `domain_id`, query type, blocked status, and timestamp.
+- `dns_device_hourly`: Hourly per-device DNS aggregates (`device_id`, `hour`, `total_queries`, `blocked_queries`, `avg_response_ms`) rolled up before raw `dns_logs` are pruned.
 
 ## Performance Optimization
 

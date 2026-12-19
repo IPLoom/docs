@@ -77,3 +77,17 @@ Tracks key engineering and operational decisions for IPLoom.
 - **Context:** Backlog and management artifacts were previously split or stale inside the app repo (`backlog.md`, empty `management/`).
 - **Decision:** Maintain all cross-repo project management documents (`backlog.md`, `ADR.md`) in `iploom.github.io/docs/management/`.
 - **Consequences:** Single source of truth covering the app, test suite, and documentation repos without cluttering the runtime repository.
+
+---
+
+## ADR-008: Nightly Data Retention, Hourly Rollups & Selective DuckDB Compaction
+
+- **Date:** 2026-12-19
+- **Status:** Accepted
+- **Context:** Scan history (`scans`, `scan_results`) and time-series tables (`device_traffic_history`, `device_status_history`, `wifi_signal_history`) grew unbounded, while `notifications` (30d) and `dns_logs` (7d) had hardcoded pruning and `dns_logs.duckdb` was not checkpointed periodically. On Raspberry Pi SD cards, unbounded DuckDB files and WALs degrade query/checkpoint speed and risk exhausting disk space.
+- **Decision:** Introduce a modular `backend/app/services/maintenance/` package (`retention.py`, `compaction.py`, `scheduler.py`, `locks.py`):
+  1. **5 configurable retention keys** in `config` (`0` = keep forever): `retention_scans_days` (30d), `retention_status_history_days` (90d), `retention_history_days` (30d), `retention_dns_days` (10d), `retention_notifications_days` (30d).
+  2. **Hourly bucketing before raw deletion**: raw `device_traffic_history` and `wifi_signal_history` older than 7d (and `dns_logs` older than `retention_dns_days`) roll into `device_traffic_hourly`, `wifi_signal_hourly`, and `dns_device_hourly` using SQL `date_trunc('hour', ...)` cutoffs; analytics endpoints `UNION ALL` hourly rollups with recent raw rows.
+  3. **Midnight sequential maintenance**: at local `00:00`, run rollup/prune + post-prune `CHECKPOINT` (main + DNS DB), then selectively compact only DB(s) with deleted rows via `COPY FROM DATABASE` + atomic `os.replace()` (`DUCKDB_THREADS=1`, draining `NotificationWorker`, skipping on active scans or <1.1× free disk space).
+  4. **Concurrency & observability**: serialize maintenance via `maintenance_lock` (`409 Conflict` on overlapping manual triggers), log every step to `system.jsonl` + `log_task_event`, and expose `GET /api/v1/system/storage`, `POST /api/v1/system/prune`, and `POST /api/v1/system/compact` in Settings UI.
+- **Consequences:** Bounded SD card footprint, preserved time-of-day analytics over 30–90+ days, zero idle writes on quiet nights, and safe manual/automated compaction on ARM hosts.

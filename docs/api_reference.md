@@ -140,11 +140,14 @@ A live, interactive Swagger UI is available at:
 | `PATCH` | `/internet-schedules/schedules/{id}` | Update or toggle an existing schedule. |
 | `DELETE` | `/internet-schedules/schedules/{id}` | Delete a schedule. |
 
-### System Backup, Restore & Constants
+### System Backup, Restore, Maintenance & Constants
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/system/backup` | Download a DuckDB database backup file. |
 | `POST` | `/system/restore` | Upload and restore a DuckDB database backup file. |
+| `GET` | `/system/storage` | Return current main DB, DNS DB, and free disk sizes in bytes. |
+| `POST` | `/system/prune` | Run hourly rollups, prune expired records per configured retention days, and checkpoint WALs. |
+| `POST` | `/system/compact` | Compact main and DNS DuckDB files via `COPY FROM DATABASE` + atomic swap to reclaim disk space (`507` if disk space is too low). |
 | `GET` | `/system/constants` | Return device types, icon mappings, and brand/device asset registries. |
 
 ## Authentication
