@@ -1,2 +1,2 @@
 mkdocs-material>=9.5,<10
-mkdocs-gfm-admonitions>=0.1.1
+mkdocs-github-admonitions-plugin>=0.1.1

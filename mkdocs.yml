@@ -39,7 +39,7 @@ theme:
 
 plugins:
   - search
-  - gfm-admonitions
+  - gh-admonitions
 
 markdown_extensions:
   - admonition
