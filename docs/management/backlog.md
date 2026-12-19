@@ -44,7 +44,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 ### Tech Debt
 - [x] **Migrate FastAPI lifespan**: Replaced deprecated `@app.on_event("startup")` / `@app.on_event("shutdown")` in `backend/app/main.py` with `lifespan` async context manager.
 - [x] **Migrate Pydantic v2 `ConfigDict` & `model_dump`**: Replaced deprecated class-based `Config` and `.dict()` in `core/config.py`, `models/internet_schedules.py`, `models/internet_quotas.py`, `models/classification.py`, and `routers/classification.py`.
-- [x] **Local dev script & compose cleanup**: Added `dev.ps1` and removed obsolete `version: "3.9"` from `docker-compose.yml`.
+- [x] **Local dev script & compose cleanup**: Added `dev.sh` and removed obsolete `version: "3.9"` from `docker-compose.yml`.
 - [ ] **Reconcile UI framework direction**: `ui/package.json` uses PrimeVue 4 + Tailwind, while legacy backlog listed Vuetify 3 migration — decide and standardize on one component library.
 
 ### Mobile Application (Flutter)
