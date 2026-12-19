@@ -29,13 +29,13 @@ Download the official Android mobile application:
 
 ## 🐋 Docker Image
 
-The official IPLoom Docker image is available on Docker Hub:
+The official IPLoom Docker image is available on GitHub Container Registry (GHCR):
 
 ```bash
-docker pull wglabz/iploom:latest
+docker pull ghcr.io/iploom/iploom:latest
 ```
 
-[View on Docker Hub →](https://hub.docker.com/r/wglabz/iploom)
+[View on GHCR →](https://github.com/IPLoom/IPLoom-Home-Network-Management-System/pkgs/container/iploom)
 
 ---
 
@@ -67,7 +67,7 @@ Create a `docker-compose.yml` file:
 version: '3.8'
 services:
   iploom:
-    image: wglabz/iploom:latest
+    image: ghcr.io/iploom/iploom:latest
     container_name: iploom
     network_mode: host # Required for Scapy discovery
     volumes:
