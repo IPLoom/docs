@@ -137,9 +137,10 @@ To avoid duplicate entries, the sync engine uses a **Cursor-based polling** stra
 
 ### 2. IP-to-Device Attribution
 AdGuard Home logs queries by **Client IP**. IPLoom maps these to devices using the following priority:
-1. **Primary Match**: Looks for a device in the `devices` table with a matching IP.
-2. **Status Update**: If found, the device's `last_activity` is updated, and the query is linked to that `device_id`.
-3. **Anonymous Logging**: If the IP is unknown (e.g., a guest device not yet scanned), the query is logged under the IP itself but won't show up on a specific device card.
+1. **LAN Match**: Looks for a device in the `devices` table with a matching IP.
+2. **Tailscale VPN Match**: If the IP belongs to a linked Tailscale node (`vpn_nodes.device_id`), attributes the query to that LAN device.
+3. **Status Update**: If found, the device's `last_activity` is updated, and the query is linked to that `device_id`.
+4. **Anonymous Logging**: If the IP is unknown (e.g., a guest device not yet scanned), the query is logged under the IP itself but won't show up on a specific device card.
 
 ### 3. Block Detection Logic
 A query is only counted as "Blocked" if its status indicates a filtering action. We explicitly filter out certain statuses to maintain accuracy:
@@ -158,5 +159,5 @@ DNS logs are **tiered** to protect system performance:
 - **Status stays "Not Verified"**: Confirm the URL is reachable from the IPLoom host and the username/password are correct. Try the `curl` command from the IPLoom server.
 - **No DNS Stats on Device Cards**: The device's IP must match a device already discovered by the **Network Scanner**. Devices with unknown IPs are logged but not attributed.
 - **Analytics Page Empty After Sync**: Check the **Logs** page for `AdGuard Sync` events. A `completed` event shows how many queries were processed. If `0`, your query log may be empty or the `last_sync` cursor is ahead — try clicking **Sync Now**.
-- **Only Getting Partial Data**: IPLoom fetches a maximum of **1,000 entries per sync**. On very busy networks, increase the sync frequency (lower the interval) to avoid missing queries between cycles.
+- **Only Getting Partial Data**: IPLoom fetches a maximum of **5,000 entries per sync**. On very busy networks, increase the sync frequency (lower the interval) to avoid missing queries between cycles.
 - **`FilteredSafeSearch` not counted as blocked**: This is intentional — Safe Search redirects are not blocked requests and are excluded from the block count.

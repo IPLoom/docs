@@ -42,7 +42,10 @@ Configure the container behavior using these environment variables:
 | `DB_PATH` | `/data/final_scanner.duckdb` | Path to the database file inside the container. |
 | `DB_SCHEMA_PATH` | `app/schema.sql` | Path to the schema file inside the container. |
 | `DUCKDB_THREADS` | `1` | DuckDB worker threads (`1` recommended for Raspberry Pi / ARM). |
-| `WORKERS` | `1` | Number of Uvicorn workers (`1` recommended for Raspberry Pi). |
+| `DUCKDB_MEMORY_LIMIT` | `1GB` (`256MB` in Compose) | Main DuckDB memory cap before spilling to disk (keep well below container RAM limit). |
+| `DUCKDB_DNS_MEMORY_LIMIT` | `512MB` (`128MB` in Compose) | DNS DuckDB memory cap before spilling to disk. |
+| `ASSETS_DIR` | `/data/assets` | Directory for uploaded custom brand and device icons. |
+| `WORKERS` | `1` | Number of Uvicorn workers (**must stay `1`** — DuckDB single-writer locking and in-process schedulers require a single worker). |
 | `TZ` | `UTC` | Container timezone (e.g., `Asia/Kolkata`, `America/New_York`). |
 
 ### 3. Docker Compose

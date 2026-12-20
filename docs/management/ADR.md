@@ -29,8 +29,8 @@ Tracks key engineering and operational decisions for IPLoom.
 - **Date:** 2026-12-19
 - **Status:** Accepted
 - **Context:** Pushing to `master` previously built and published `:latest` without running `Test-Suite` or verifying the frontend build.
-- **Decision:** Add a `test` job in `.github/workflows/docker-publish.yml` (running on `push` and `pull_request` to `master`) that checks out `IPLoom/Test-Suite`, runs `pytest`, and runs `npm ci && npm run build` for `ui/`. Set `push_to_registry` to `needs: test`.
-- **Consequences:** Broken backend or UI changes cannot overwrite `:latest`.
+- **Decision:** Add a `build_ui` job in `.github/workflows/docker-publish.yml` (running on `push` and `pull_request` to `master`) that runs `npm ci && npm run build` for `ui/` and set `push_to_registry` to `needs: build_ui`. Backend `Test-Suite` (`pytest`) is executed locally via `./test.sh`.
+- **Consequences:** Broken UI builds cannot overwrite `:latest`; backend tests remain fast and isolated locally without cross-repo CI tokens.
 
 ---
 
