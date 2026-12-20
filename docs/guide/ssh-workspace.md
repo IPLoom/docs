@@ -13,7 +13,9 @@ The **SSH** workspace (`/ssh` in the left sidebar) is a full browser-based SSH c
 - **Hide / Show Hosts:** Click **Hide Hosts** in the header to reclaim horizontal space when working in Side Split or WinSCP layout; the terminal automatically refits via `ResizeObserver`.
 - **Device Details Deep-Link:** Clicking the **Terminal (`>_`)** icon on any device's Open Ports card navigates directly to `/ssh` with that host pre-selected in a new tab.
 - **Multi-Tab Concurrency:** Open multiple independent tabs (even multiple sessions to the same host), each with its own live status dot (`Connected`, `Connecting`, `Disconnected`), copy screen text, clear, font zoom (`A-` / `A+`), reconnect, and disconnect controls.
-- **Terminal Right-Click Menu & Quick Commands:** Right-click inside the terminal for **Copy Selection**, **Paste**, **Clear Terminal**, **Save Selection as Command**, and a **Quick Commands ▸** fan-out submenu (built-in homelab commands + user-created custom snippets). Selecting a command inserts it into the prompt without executing so you can edit flags or arguments before pressing Enter.
+- **Terminal Right-Click Menu & Quick Commands:** Right-click inside the terminal for **Copy Selection**, **Paste**, **Clear Terminal**, **Save Selection as Command**, and a **Quick Commands ▸** fan-out submenu featuring **100 alphabetically sorted built-in commands** (Linux, Raspberry Pi, OpenWrt, Docker, Networking, Systemd) plus user-saved custom snippets with live substring search. Selecting a command inserts it into the prompt without executing so you can edit flags or arguments before pressing Enter.
+
+![Terminal Right-Click Menu with Quick Commands Fan-Out](../img/ssh-context-menu.png)
 
 ---
 
@@ -62,8 +64,8 @@ Once connected, use the layout switcher in the session toolbar to rearrange the 
 SFTP reuses the active authenticated SSH session (no second login, strict per-user session ownership, 64 KB streamed transfers for Raspberry Pi memory efficiency):
 
 ### Target (Remote) Pane
-- **Navigation:** Clickable breadcrumb trail, **Jump-to-Path** edit button (type/paste `/etc/nginx` + Enter), **Up (`..`)**, **Home (`~`)**, **Show/Hide Dotfiles**, and **Refresh**.
-- **Filter & Sort:** Live filename filter bar and click-to-sort by **Name** or **Size**. Symlinks are marked with a link badge.
+- **Navigation:** Clickable breadcrumb trail, **Jump-to-Path** edit bar with live folder autocomplete (`↑`/`↓` + `Tab` completion), **Up (`..`)**, **Home (`~`)**, **Show/Hide Dotfiles**, and **Refresh**.
+- **Filter, Sort & Right-Click Menu:** Live filename filter bar, click-to-sort by **Name** or **Size**, symlink indicators, and full right-click context menus on files, folders, and empty space.
 - **File Operations:**
   - **Upload (`↑`)** via file picker, drag-and-drop onto the Target pane, or one-click send from the Local pane (100 MB cap).
   - **Download (`↓`)** to browser downloads — or directly into your open Local PC folder when using the File System Access API.

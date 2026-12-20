@@ -71,6 +71,7 @@ Click any device in the inventory to open `/devices/{id}`, structured into three
 ### 1. Overview Tab
 Provides complete identity and live telemetry for the selected host:
 - **Device Identification**: Editable display name, hostname, classification type, brand logo, vendor (with on-demand OUI lookup), MAC address, IP address, and Static/Dynamic IP management.
+- **Quick Diagnostics (Ping & Wake-on-LAN)**: Run a live 3-packet ICMP **Ping** directly from the device header (displays average latency and packet loss inline) or send a **Wake (WoL)** UDP magic packet to wake offline wired devices.
 - **Availability & Uptime Fidelity**: Visual timeline showing online/offline periods, current streak, and average downtime.
 - **Open Ports & Deep Audit**: Lists discovered TCP ports and service banners; click **Deep Audit** to scan the top 1,000 common ports on demand.
 - **Traffic & DNS Counters**: 24-hour bandwidth sparklines and AdGuard query/block summaries when integrations are enabled.
