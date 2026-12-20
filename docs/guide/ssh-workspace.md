@@ -8,7 +8,7 @@ The **SSH** workspace (`/ssh` in the left sidebar) is a full browser-based SSH c
 
 ## 1. Hosts Sidebar & Multi-Tab Sessions
 
-- **Auto-Discovered SSH Candidates (Paginated):** Automatically lists every discovered device with TCP port `22` (`ssh`) open, alongside any host with saved SSH credentials (even on custom ports), with backend search and pagination (`20` hosts per page) for large networks.
+- **Auto-Discovered SSH Candidates (Paginated):** Automatically lists every discovered device with TCP port `22` (`ssh`) open, alongside any host with saved SSH credentials (even on custom ports), with backend search and pagination (`10` hosts per page) for large networks.
 - **Custom Host Quick-Connect:** Enter any IP address and custom port at the top of the Hosts panel to open a tab immediately.
 - **Hide / Show Hosts:** Click **Hide Hosts** in the header to reclaim horizontal space when working in Side Split or WinSCP layout; the terminal automatically refits via `ResizeObserver`.
 - **Device Details Deep-Link:** Clicking the **Terminal (`>_`)** icon on any device's Open Ports card navigates directly to `/ssh` with that host pre-selected in a new tab.
