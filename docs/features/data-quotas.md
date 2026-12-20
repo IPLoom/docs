@@ -1,72 +1,43 @@
 # Internet Data Quotas
 
-The Internet Data Quotas feature allows administrators to set consumption limits for individual devices on the network. When a device exceeds its allocated data within a specific timeframe, it is automatically restricted from accessing the internet.
+The **Internet Data Quotas** feature lets you set per-device bandwidth caps over recurring periods. When a device exceeds its allocated data, IPLoom automatically blocks its internet access via [OpenWrt](../integrations/openwrt.md) until the next reset cycle or an administrator override.
 
-## Overview
-
-Data quotas work in tandem with the **Internet Access Schedules** and **Manual Blocking** systems. The centralized **Policy Engine** ensures that if any restriction is active (Manual, Scheduled, or Quota), the device remains blocked.
-
-### Key Features
-- **Flexible Limits**: Set data limits in Megabytes (MB).
-- **Recurring Periods**: Choose from various reset intervals (e.g., 24 hours, Weekly, Monthly).
-- **Real-time Tracking**: Consumption is tracked in real-time as the system polls the OpenWRT router for bandwidth metrics.
-- **Automated Enforcement**: The background worker automatically applies and lifts restrictions based on usage.
-- **Administrator Overrides**: Administrators can apply a "Highest Priority" unblock to instantly restore access, bypassing all active quotas and schedules.
+## Key Features
+- **Flexible Limits**: Set consumption caps in Megabytes (MB).
+- **Recurring Periods**: Reset automatically on a 24-hour, weekly, or monthly cadence.
+- **Real-Time Tracking**: Usage increments as IPLoom polls `nlbwmon` bandwidth deltas from OpenWrt.
+- **Automated Enforcement**: Evaluated every 60 seconds by the background policy worker.
 
 ## Configuration
 
-To set a quota for a device:
-1. Navigate to the **Device Details** page.
+1. Open the target device's **Device Details** page.
 2. Select the **Access Control** tab.
 3. Scroll to the **Internet Data Quota** section.
-4. Enter the desired **Limit (MB)** and select the **Reset Period**.
-5. Toggle the **Enabled** switch and click **Save Quota Policy**.
+4. Enter the **Limit (MB)** and **Reset Period**.
+5. Toggle **Enabled** and click **Save Quota Policy**.
 
-## How it Works
+![Device Details — Internet Data Quota Manager](../img/device-details-quota.png)
+
+## How It Works
 
 ### 1. Data Collection
-The `OpenWRTClient` synchronization service polls the router periodically. It calculates the "delta" (difference) in total bytes transmitted since the last poll and increments the `current_usage` field in the database for that device.
+During each OpenWrt sync, IPLoom calculates the byte delta since the previous poll and increments `current_usage` for that device.
 
-### 2. Policy Evaluation
-Every 60 seconds (by default), the background worker runs the `check_and_apply_quotas` task:
-- It checks if `current_usage` has exceeded the `limit_bytes`.
-- It checks if the `period_hours` has elapsed since the `last_reset_at` timestamp.
-- If the period has elapsed, the `current_usage` is reset to 0, and the `last_reset_at` is updated. 
-- **Auto-Cleanup**: The system automatically clears the `is_manual_unblock` flag during a reset to ensure policies are re-enforced for the new period.
+### 2. Policy Evaluation & Auto-Reset
+Every 60 seconds, `check_and_apply_quotas`:
+- Compares `current_usage` against `limit_bytes` and flags `is_quota_exceeded` when reached.
+- Resets `current_usage` to `0` and updates `last_reset_at` once `period_hours` have elapsed.
+- Clears any active `is_manual_unblock` override on period reset so policies re-engage cleanly for the new cycle.
 
-### 3. Policy Engine Logic (Priority Matrix)
-The system uses a tiered priority resolver to determine the final state. A device is blocked if **(Manual Block OR Scheduled Block OR Quota Exceeded) AND NOT Manual Unblock**.
+### 3. Policy Precedence
+Data quotas share IPLoom's unified policy resolver with manual blocks and recurring schedules. See [Access Scheduling — Policy Resolver (Priority Matrix)](access-scheduling.md#4-policy-resolver-priority-matrix) for the exact precedence rules.
 
-| State | Priority | Effect |
-| :--- | :--- | :--- |
-| **Manual Unblock** | 🌟 Highest | Overrides all other restrictions. |
-| **Manual Block** | 🔴 High | Permanent restriction until toggled. |
-| **Quota Exceeded** | 🟡 Medium | Restricts until reset period or override. |
-| **Scheduled Block** | 🔵 Normal | Restricts during recurring downtime. |
+## Manual Reset vs. Override
 
-## Manual Overrides & Stability
+- **Usage Reset**: Click the **Reset** icon to zero out `current_usage` and clear `is_quota_exceeded` without bypassing active schedules.
+- **Administrator Unblock Override**: Click **Manually Restore Access** to apply a highest-priority unblock that bypasses both quotas and schedules (protected by a confirmation modal).
 
-### Administrator Unblock Override
-If a device is restricted by a quota, a **"Manually Restore Access"** button appears. Applying this override creates a high-priority exception. Because this is a critical action, the UI utilizes a premium **Confirmation Modal** explaining that this bypasses all automated rules.
+## Developer References
 
-### Premium Confirmation Modals
-To ensure platform stability and a professional UX, all destructive or critical actions (Delete, Reset, Override) use a centralized confirmation system. These modals are **Teleported** to the root of the document to prevent UI clipping and use isolated event handling to prevent accidental closure.
-
-### Usage Reset
-The **Reset** button (refresh icon) manually sets the `current_usage` to 0 and clears the `is_quota_exceeded` flag. This is the preferred way to grant more data to a device mid-cycle without applying a total policy bypass.
-
-## Technical Details
-
-### Database Schema
-Quotas are stored in the `device_quotas` table:
-- `limit_bytes`: The maximum allowed consumption.
-- `current_usage`: The total bytes used in the current period.
-- `period_hours`: The duration of the quota cycle.
-- `last_reset_at`: When the usage was last cleared.
-- `is_exceeded`: A cached flag for quick lookup.
-
-### API Endpoints
-- `GET /api/v1/internet-quotas/devices/{id}`: Get quota configuration.
-- `POST /api/v1/internet-quotas/devices/{id}`: Set/Update quota.
-- `DELETE /api/v1/internet-quotas/devices/{id}`: Remove quota.
-- `POST /api/v1/internet-quotas/devices/{id}/reset`: Manually reset usage.
+- **Database Table (`device_quotas`)**: See [Database Schema](../developer/database-schema.md#device_quotas).
+- **REST Endpoints (`/api/v1/internet-quotas/...`)**: See [API Reference](../developer/api-reference.md#internet-quotas).

@@ -1,6 +1,8 @@
 # IPLoom Mobile Application
 
-The **IPLoom Mobile App** is a companion mobile client built with Flutter, allowing administrators to monitor, manage, and interact with the Home Network Management System (HNMS) backend directly from mobile devices.
+The **IPLoom Mobile App** is a companion mobile client built with Flutter, allowing administrators to monitor, manage, and interact with their IPLoom backend directly from mobile devices.
+
+[:material-download: Download Android APK](../assets/iploom-mobile.apk){ .md-button .md-button--primary }
 
 ---
 
@@ -41,7 +43,7 @@ The mobile app features a fully integrated SSH Terminal client built using nativ
 
 ## 🔑 Setup and Authentication
 
-1. Download or build the IPLoom APK (`iploom-mobile.apk` located in the root of the Docs build output) or deploy to your iOS device.
+1. Download the Android APK using the button at the top of this page (or build from source for iOS).
 2. Open the app and navigate to the **Config** tab.
 3. Enter your backend API URL (e.g., `http://192.168.0.10:8000`).
 4. Enter your login credentials (username and password) configured in the backend's user registry.

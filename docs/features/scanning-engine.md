@@ -61,6 +61,8 @@ To make discovery scans responsive and avoid HTTP connection timeouts (common wi
   3. `{"event": "complete"}` (closing event)
 - **Safety Guarantee:** Unlike full database scans, subnet scans **do not write/update the primary SQL database ledger**. Devices are kept in-memory for auditing, allowing users to select and manually onboard newly discovered nodes without polluting the ledger automatically.
 
+![Live Subnet Streaming Discovery (Radar)](../img/discovery-modal.png)
+
 ---
 
 ## Discovery Methods
@@ -110,9 +112,10 @@ The scanning logic runs in a dedicated `scan_runner_loop`:
 - **Concurrency Control**: A semaphore limits the number of simultaneous device enrichments to prevent network congestion or CPU spikes on low-power devices like Raspberry Pi.
 - **Stale Scan Cleanup**: On startup, the system automatically marks any `running` or `queued` scans from a previous session as `interrupted`.
 
-## Troubleshooting Windows Discovery
+Every completed scan is recorded in **Logs & Activity → Scan History**:
 
-If discovery is not finding all devices on Windows:
-1.  **Install Npcap**: Required for Scapy to send raw packets. Ensure "WinPcap API-compatible mode" is selected during install.
-2.  **Run as Admin**: The terminal running the backend must have administrative privileges.
-3.  **Ping Fallback**: If ARP fails, the system will use Ping. Ensure your devices respond to ICMP (some Windows firewalls block this by default).
+![Scan History Log](../img/scans.png)
+
+## Troubleshooting
+
+For Windows Npcap installation, Administrator permissions, and firewall checks, see [Installation & Setup — Windows Troubleshooting](../getting-started/installation.md#windows-troubleshooting).

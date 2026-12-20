@@ -51,6 +51,10 @@ The system uses a tiered priority resolver to determine the final state. A devic
 4.  Give the schedule a name (optional) and verify the times.
 5.  Click **Create Schedule**.
 
+![Device Details — Access Control & Scheduling](../img/device-details-access.png)
+
+![Add Access Schedule Window Modal](../img/access-schedule-modal.png)
+
 ### Managing Schedules
 - **Enable/Disable**: Use the toggle switch on each schedule card to temporarily pause a schedule without deleting it.
 - **Edit**: Click the Pencil icon to adjust the name, time, or days.

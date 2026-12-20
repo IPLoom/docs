@@ -85,15 +85,19 @@ This grants the integration permission to run:
 
 ## 2. IPLoom Configuration
 
-1. Go to **Settings** in IPLoom.
-2. Scroll to the **OpenWRT Integration** section.
-3. Enter your details:
+1. Go to **Settings → Integrations → OpenWrt** in IPLoom.
+2. Enter your details:
    - **Router URL**: e.g., `http://192.168.1.1`
    - **Username**: `root` (or your custom user)
    - **Password**: Your router password.
    - **Interval**: Polling frequency in minutes (Default: 15).
-4. Click **Test**. If successful, click **Save**.
-5. You can trigger an immediate sync using the **Sync Now** button.
+3. Click **Test**. If successful, click **Save**.
+
+![Settings — OpenWrt Configuration](../img/settings-integrations.png)
+
+4. Open **Integrations → OpenWrt Router** to inspect synced leases, live bandwidth, and trigger an immediate sync with **Sync Now**.
+
+![OpenWrt Integration Dashboard](../img/integrations-openwrt.png)
 
 ---
 

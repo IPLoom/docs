@@ -48,13 +48,17 @@ A classification rule consists of several optional patterns. A rule matches only
 ## Creating a Custom Rule
 
 To create a rule in the UI:
-1.  Navigate to **Settings > Classification Rules**.
+1.  Navigate to **Settings → Port Lookup / Classification**.
 2.  Click **Add Rule**.
 3.  **Name**: Give it a friendly name (e.g., "Smart Plugs").
 4.  **Identify by Hostname**: Use a regex if your devices follow a naming convention (e.g., `tasmota-.*`).
 5.  **Identify by Ports**: If your devices run specific services, add those ports (e.g., `80`).
-6.  **Select Icon**: Choose a premium Lucide icon that represents the device.
+6.  **Select Icon**: Choose an icon that represents the device.
 7.  **Device Type**: Select a category (e.g., `IoT`, `Infrastructure`).
+
+![Classification Rules in Settings](../img/settings-classification.png)
+
+![Add / Edit Classification Rule Modal](../img/classification-rule-modal.png)
 
 ## Technical Implementation
 

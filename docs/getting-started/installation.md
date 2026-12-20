@@ -4,7 +4,7 @@ IPLoom is designed to be flexible. You can run it as a production-ready Docker c
 
 ## 📱 Mobile App (Android Companion)
 
-Install the companion Android app for real-time presence tracking, push notifications, and local SSH terminal management.
+Install the companion Android app for real-time presence tracking, push notifications, and local SSH terminal management. See the [Mobile Application Guide](mobile-app.md) for setup instructions.
 
 [:material-download: Download Android APK](../assets/iploom-mobile.apk){ .md-button .md-button--primary }
 
@@ -83,11 +83,61 @@ The scanner requires raw socket access to perform ARP requests.
 > [!IMPORTANT]
 > For Linux deployments, always use `network_mode: host` to allow the scanner full access to the network interface.
 
-### 6. Launch
+### 6. Launch & Sign In
 ```bash
 docker compose up -d
 ```
-Access the UI at `http://localhost` (port 80).
+Access the UI at `http://localhost` (port 80). On first launch, register your administrator account and complete the onboarding wizard; on subsequent visits, sign in with your credentials.
+
+![IPLoom Sign In](../img/login.png)
+
+### 7. Upgrading Docker
+Before upgrading, download a backup from **Settings → Storage & Data** (or copy your `./data` directory), then pull the latest image and recreate the container:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Database schema migrations run automatically on startup while preserving `/data`.
+
+### 8. Reverse Proxy & HTTPS (WebSockets)
+If you expose IPLoom behind Nginx, Caddy, or Traefik over HTTPS, enable WebSocket upgrade headers so the **Integrated SSH Terminal** (`/api/v1/ssh/ws/{ip}`) and **Live Notifications** (`/api/v1/notifications/ws`) work properly.
+
+=== "Nginx"
+
+    ```nginx
+    server {
+        listen 443 ssl http2;
+        server_name iploom.local;
+
+        location / {
+            proxy_pass http://127.0.0.1:80;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+
+            # Required for SSH Terminal & Live Notifications WebSockets
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_read_timeout 3600s;
+        }
+    }
+    ```
+
+=== "Caddy"
+
+    ```caddyfile
+    iploom.local {
+        reverse_proxy 127.0.0.1:80
+    }
+    ```
+    *(Caddy forwards WebSocket upgrade headers automatically.)*
+
+> [!NOTE]
+> Remember to add your external HTTPS origin to `CORS_ORIGINS` (e.g., `CORS_ORIGINS=https://iploom.local`) in `docker-compose.yml`.
 
 ---
 

@@ -24,15 +24,19 @@ Unlike local physical network scanning (e.g. Scapy-based Layer 2 ARP discovery),
 
 ## 2. Configuration in IPLoom
 
-1. Navigate to the **Integrations** page in the IPLoom dashboard (web UI or mobile app).
-2. Locate the **Tailscale** integration panel.
-3. Fill in the connection settings:
+1. Navigate to **Settings → Integrations → Tailscale** in IPLoom.
+2. Fill in the connection settings:
    - **API Key**: The Tailscale API access token (`tskey-api-...`).
    - **Tailnet**: The tailnet identifier (e.g., `my-tailnet.github` or `-` for default).
    - **Sync Interval**: Interval in minutes for background checks (default: `15`).
    - **Enabled**: Toggle switch to enable or disable background synchronization.
-4. Click **Test Connection / Verify** to validate the credentials against the Tailscale API.
-5. Click **Save Config** to persist configuration.
+3. Click **Test** to validate the credentials against the Tailscale API, then **Save**.
+
+![Settings — Tailscale Configuration](../img/settings-tailscale.png)
+
+4. Open **Integrations → Tailscale VPN** to inspect and audit synced tailnet nodes.
+
+![Tailscale VPN Integration Dashboard](../img/integrations-tailscale.png)
 
 ---
 

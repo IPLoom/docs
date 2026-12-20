@@ -1,10 +1,8 @@
-# MQTT & Home Assistant Integration
+# MQTT Broker Integration
 
-IPLoom acts as a bridge between your network hardware and your smart home automation platform. By enabling MQTT, you can track network presence in real-time and trigger automations based on device availability.
+IPLoom can publish real-time device presence and metadata to any MQTT broker (such as Mosquitto or EMQX), enabling event-driven home automations and third-party consumers.
 
 ## Data Pipeline
-
-The integration follows an automated pipeline from discovery to your dashboard:
 
 ```mermaid
 graph LR
@@ -15,55 +13,42 @@ graph LR
         MQTT -->|Publish| Broker[MQTT Broker]
     end
     
-    subgraph "Home Assistant"
-        Broker -->|Discovery Config| HA_Discovery[HA Config/Entity]
-        Broker -->|State Updates| HA_Sensor[Binary Sensor]
+    subgraph "Consumers"
+        Broker -->|Discovery & State| HA[Home Assistant]
+        Broker -->|Subscribe| Custom[Custom Automations / Node-RED]
     end
 ```
 
 ## Configuration
 
-To enable MQTT:
-1.  Go to **Settings > MQTT Configuration**.
-2.  Set **Enabled** to `true`.
-3.  Provide your **Broker Host** (e.g., `192.168.1.50`) and credentials.
-4.  Define a **Base Topic** (default: `iploom`).
+1. Go to **Settings → Integrations → MQTT**.
+2. Toggle **Enabled** on.
+3. Enter your **Broker Host** (e.g., `192.168.1.50`), **Port** (default `1883`), and optional credentials.
+4. Define a **Base Topic** (default: `network_scanner`).
+5. Click **Test** to verify broker connectivity, then **Save**.
+
+![MQTT Configuration in Settings](../img/settings-mqtt.png)
 
 ## Topic Structure
 
-IPLoom publishes data using the following patterns:
+Each device is identified by `unique_id = iploom_{mac_without_colons_lowercase}`:
 
 | Topic | Description | Payload Example |
 | :--- | :--- | :--- |
-| `{base}/device/{mac}/state` | Presence status. | `home` or `not_home` |
-| `{base}/device/{mac}/attributes` | Rich metadata JSON. | `{"ip": "1.1.1.1", "vendor": "Apple"}` |
-| `{base}/status` | IPLoom service health. | `online` |
+| `{base_topic}/devices/{unique_id}/status` | Device presence (`retain=true`). | `online` or `offline` |
+| `{base_topic}/devices/{unique_id}/attributes` | Rich metadata JSON (`retain=true`). | `{"ip_address": "192.168.1.42", "vendor": "Apple"}` |
+| `{base_topic}/status` | IPLoom service health (LWT). | `online` or `offline` |
 
-## Home Assistant MQTT Discovery
+## Home Assistant Auto-Discovery
 
-When "Home Assistant Discovery" is enabled in settings, IPLoom automatically registers every discovered device as a **`device_tracker`** entity in Home Assistant.
-
-![Home Assistant Discovery](../img/HA%20Dsicovery.png)
+When connected to a broker shared with Home Assistant, IPLoom automatically publishes MQTT Discovery payloads to register every device as a `device_tracker` entity.
 
 > [!TIP]
-> For a full walkthrough including topic structure, discovery payloads, Lovelace cards, and automation examples, see the [Home Assistant Integration Guide](./home-assistant.md).
-
-### How it Works
-1.  IPLoom publishes a configuration payload to:
-    `homeassistant/device_tracker/iploom_{mac_clean}/config`
-2.  Home Assistant sees this and creates a new `device_tracker` entity (e.g., `device_tracker.my_iphone`).
-3.  The device shows as **Home** when connected (`online`) and **Away** when disconnected (`offline`).
-
-### Entity Metadata
-Devices registered via discovery include:
-- **Device Class**: `device_tracker`
-- **Icon**: Automatically mapped from IPLoom classification (e.g., `mdi:router` for infrastructure).
-- **Manufacturer**: The MAC vendor (e.g., `Samsung Electronics`).
-- **Model**: The classified device type.
+> See the [Home Assistant Integration Guide](./home-assistant.md) for discovery payload schemas, icon mappings, Lovelace cards, and automation examples.
 
 ## Technical Details
 
-The MQTT service (`app/services/mqtt.py`) maintains a persistent connection using the `paho-mqtt` library. It uses a **Last Will and Testament (LWT)** to ensure that if the IPLoom container crashes, Home Assistant is immediately notified that the service is `offline`.
+The MQTT service (`app/services/mqtt.py`) maintains a persistent connection using `paho-mqtt` with a **Last Will and Testament (LWT)** so consumers are immediately notified (`offline`) if the IPLoom container stops unexpectedly.
 
 > [!TIP]
-> Use a tool like **MQTT Explorer** to monitor the `{base}/#` topics and verify that your devices are broadcasting correctly before configuring Home Assistant automations.
+> Use **MQTT Explorer** to subscribe to `{base_topic}/#` and verify live payloads before wiring up automations.

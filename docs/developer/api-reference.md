@@ -7,6 +7,8 @@ The IPLoom Backend provides a standard REST API (v1) for management and monitori
 A live, interactive Swagger UI is available at:
 `http://{host}:8000/docs`
 
+![Interactive Swagger API Documentation](../img/api-swagger.png)
+
 ## Core Endpoints
 
 ### Auth
@@ -146,8 +148,10 @@ A live, interactive Swagger UI is available at:
 | `GET` | `/system/backup` | Download a DuckDB database backup file. |
 | `POST` | `/system/restore` | Upload and restore a DuckDB database backup file. |
 | `GET` | `/system/storage` | Return current main DB, DNS DB, and free disk sizes in bytes. |
-| `POST` | `/system/prune` | Run hourly rollups, prune expired records per configured retention days, and checkpoint WALs. |
-| `POST` | `/system/compact` | Compact main and DNS DuckDB files via `COPY FROM DATABASE` + atomic swap to reclaim disk space (`507` if disk space is too low). |
+| `POST` | `/system/prune` | Trigger background hourly rollups, batched retention pruning, and WAL checkpoints (`202 Accepted`, `409` if maintenance is already running). |
+| `GET` | `/system/prune/status` | Poll progress and deleted row counts of the background prune job. |
+| `POST` | `/system/compact` | Trigger background DuckDB compaction via `COPY FROM DATABASE` + atomic swap to reclaim disk space (`202 Accepted`, `409` if busy, `507` if disk space is too low). |
+| `GET` | `/system/compact/status` | Poll progress and reclaimed bytes of the background compaction job. |
 | `GET` | `/system/constants` | Return device types, icon mappings, and brand/device asset registries. |
 
 ## Authentication

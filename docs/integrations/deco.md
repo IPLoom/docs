@@ -4,17 +4,8 @@ Integrate your TP-Link Deco Mesh network with IPLoom to unlock real-time Wi-Fi c
 
 ---
 
-## The Core Concept: Enrichment vs. Source of Truth
-
-> [!IMPORTANT]
-> **The IP/Subnet Scanner is the absolute Source of Truth.**
-> Integrations like TP-Link Deco, OpenWrt, or AdGuard Home do **NOT** act as the primary engine for discovering hosts. The system requires active local network sweeps (ARP broadcast / Parallel Ping) to populate device status, resolve hardware MAC addresses, and log IP mappings.
-> 
-> Once a device is verified by the scanner, integrations are queried to **enrich** the device with parameters like:
-> - Which mesh satellite node the device is connected to (`deco_node`)
-> - The current Wi-Fi frequency band (`2.4GHz` or `5GHz`)
-> - Signal strength (`wlan_rssi` in dBm)
-> - Current upload/download bandwidth usage
+> [!NOTE]
+> Like all IPLoom integrations, TP-Link Deco **enriches** scanner-discovered devices with mesh node placement (`deco_node`), Wi-Fi band, RSSI signal strength, and link speeds. See [System Architecture](../getting-started/architecture.md#1-local-ip-scan-as-the-definitive-source-of-truth).
 
 ---
 
@@ -38,15 +29,21 @@ IPLoom includes a built-in reverse-engineered client for TP-Link Deco Mesh route
 
 ## 2. Configuration in IPLoom
 
-1. Navigate to the **Integrations** page in the IPLoom web dashboard.
-2. Find the **TP-Link Deco** card and click **Configure**.
-3. Fill in the connection settings:
+1. Navigate to **Settings → Integrations → TP-Link Deco** in IPLoom.
+2. Fill in the connection settings:
    - **Host:** IP address of your primary Deco router (e.g., `192.168.0.1`).
    - **Password:** Router admin interface password.
-4. Click **Test Connection** to verify settings.
-5. Save the configuration.
+3. Click **Test** to verify settings, then **Save**.
 
-Once saved, a background scheduler runs a synchronization job at regular intervals (default: every 60 seconds).
+![Settings — TP-Link Deco Configuration](../img/settings-deco.png)
+
+4. Open **Integrations → TP-Link Deco** to view mesh nodes and associated wireless clients.
+
+![TP-Link Deco Integration Dashboard](../img/integrations-deco.png)
+
+Once saved, a background scheduler runs a synchronization job at regular intervals (default: every 60 seconds) and feeds parent-child links into the [Network Topology](../guide/topology-and-occupancy.md) view.
+
+![Mesh Topology Tree](../img/topology.png)
 
 ---
 
@@ -85,9 +82,9 @@ During each sync, IPLoom updates the following fields in the database for each a
 | `up_speed` / `down_speed` | `BIGINT` | Real-time byte-rate indicators. |
 
 ### Signal Strength Timeline
-Every RSSI value fetched is logged to the `wifi_signal_history` table:
-- **Table:** `wifi_signal_history`
-- **Fields:** `id`, `device_id`, `rssi`, `band`, `mesh_node`, `source` (`'deco'`), `timestamp`
+Every RSSI value fetched is logged to the `wifi_signal_history` table (`id`, `device_id`, `rssi`, `band`, `mesh_node`, `source = 'deco'`, `timestamp`) and charted on each wireless device's **Network & Security** tab:
+
+![Wireless Client RSSI Signal History](../img/device-details-wifi.png)
 
 ---
 

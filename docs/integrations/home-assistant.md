@@ -2,7 +2,7 @@
 
 IPLoom integrates natively with Home Assistant via **MQTT Discovery**, automatically registering every device on your network as a trackable entity — no manual YAML configuration required.
 
-![Home Assistant Discovery](../img/HA%20Dsicovery.png)
+![Home Assistant Discovery](../img/ha-discovery.png)
 
 ---
 
@@ -98,7 +98,7 @@ Each device's attribute topic contains a JSON object with the following fields:
 |---|---|---|
 | `ip_address` | `"192.168.1.42"` | Current IP address |
 | `mac_address` | `"00:11:22:AA:BB:CC"` | MAC address |
-| `name` | `"my-iphone"` | Hostname as resolved by HNMS |
+| `name` | `"my-iphone"` | Hostname as resolved by IPLoom |
 | `vendor` | `"Apple, Inc."` | MAC vendor (OUI lookup) |
 | `type` | `"Mobile"` | Classified device type |
 | `ip_type` | `"dynamic"` | `dynamic` or `static` |

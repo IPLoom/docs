@@ -11,7 +11,7 @@ IPLoom uses a **"Pull" model**, periodically connecting to the AdGuard Home REST
 - **Block Detection**: Identifies blocked queries from statuses like `FilteredBlackList`, `SafeBrowsing`, and `ParentalControl`.
 - **Per-Device Analytics**: Maps DNS client IPs to known IPLoom devices and aggregates **24-hour query and block counts**.
 - **DNS Analytics View**: Enables the **Analytics** page in the UI with domain-level, device-level, and category-level breakdowns.
-- **7-Day Retention**: DNS logs are automatically pruned to the last 7 days to keep the database lean.
+- **Configurable Retention**: Raw DNS logs are automatically rolled up into hourly per-device aggregates (`dns_device_hourly`) and pruned after `retention_dns_days` (default **10 days**, configurable in Settings).
 - **Device Card Stats**: Each device card shows live `queries_24h` and `blocked_24h` counters sourced from AdGuard data.
 
 > **Note:** IPLoom maps DNS clients using device **IP address**. Devices must be discovered by the Network Scanner first for their DNS stats to be attributed correctly. Unrecognised client IPs are still logged but appear as anonymous entries.
@@ -35,7 +35,7 @@ No special packages or ACL changes are needed. Ensure the following in the AdGua
 
 1. Open AdGuard Home and go to **Settings → General Settings**.
 2. Scroll to **Query Log** and make sure it is **enabled**.
-3. Set the retention period to at least **7 days** (matches IPLoom's default retention).
+3. Set the retention period to at least **7–10 days** (IPLoom defaults to `retention_dns_days = 10`, configurable in Settings).
 
 ### Step 2: Verify API Access
 
@@ -51,9 +51,8 @@ A JSON response with `num_dns_queries`, `num_blocked_filtering`, etc. confirms t
 
 ## 2. IPLoom Configuration
 
-1. Open IPLoom and navigate to **Settings**.
-2. Scroll to the **AdGuard Home Integration** section.
-3. Fill in your details:
+1. Open IPLoom and navigate to **Settings → Integrations → AdGuard Home**.
+2. Fill in your details:
 
    | Field        | Description                                      | Example                        |
    |--------------|--------------------------------------------------|--------------------------------|
@@ -62,9 +61,13 @@ A JSON response with `num_dns_queries`, `num_blocked_filtering`, etc. confirms t
    | **Password** | AdGuard Home login password                      | `••••••••`                     |
    | **Interval** | Polling frequency in minutes (default: `5`)      | `5`                            |
 
-4. Click **Test** to verify connectivity. The status indicator will turn **green** if successful.
-5. Click **Save** to persist the configuration.
-6. Optionally, click **Sync Now** to trigger an immediate DNS log pull.
+3. Click **Test** to verify connectivity, then **Save**.
+
+![Settings — AdGuard Home Configuration](../img/settings-adguard.png)
+
+4. Open **Integrations → AdGuard Home** to view live protection status, DNS summary stats, and trigger **Sync Now**.
+
+![AdGuard Home Integration Dashboard](../img/integrations-adguard.png)
 
 ---
 
@@ -87,7 +90,7 @@ sequenceDiagram
     AdGuard Home API-->>IPLoom Backend: { num_dns_queries, num_blocked_filtering, ... }
     IPLoom Backend->>DNS DB (dns_logs.duckdb): Aggregate 24h stats per device_id
     IPLoom Backend->>Main DB (devices): UPDATE dns_stats (queries_24h, blocked_24h, last_activity)
-    IPLoom Backend->>DNS DB (dns_logs.duckdb): DELETE dns_logs older than 7 days
+    IPLoom Backend->>DNS DB (dns_logs.duckdb): Roll up & prune dns_logs older than retention_dns_days
 ```
 
 ### DNS Log Fields Captured
@@ -114,28 +117,11 @@ A query is marked as **blocked** (`is_blocked = true`) if any of these condition
 
 ## 4. Analytics Page
 
-Once configured, the **Analytics** page becomes active and displays:
+Once configured, **Analytics → DNS** becomes active and displays top queried/blocked domains, per-device DNS activity, and query volume timelines.
 
-- **Top Queried Domains** – Most frequently resolved domains across your network.
-- **Top Blocked Domains** – Domains most often blocked by your filter lists.
-- **Per-Device DNS Activity** – Query count and block rate per known device.
-- **Query Timeline** – DNS query volume over time.
+![DNS Analytics View](../img/analytics-dns.png)
 
-> If AdGuard is not configured, the Analytics page will show a prompt to connect your instance.
-
----
-
-## 5. API Endpoints (IPLoom Backend)
-
-The integration exposes the following internal REST endpoints (prefixed at `/integrations/adguard`):
-
-| Method | Path       | Description                                              |
-|--------|------------|----------------------------------------------------------|
-| `GET`  | `/config`  | Retrieve saved AdGuard config (password masked)          |
-| `POST` | `/config`  | Save config and immediately verify the connection        |
-| `POST` | `/verify`  | Test connectivity without saving                         |
-| `POST` | `/sync`    | Trigger an immediate background sync                     |
-| `POST` | `/rules`   | Modify AdGuard user filters. Body: `{"domain": "example.com", "action": "block" | "allow" | "remove"}` |
+> For internal REST endpoints (`/api/v1/integrations/adguard/...`), see the [API Reference](../developer/api-reference.md#integrations).
 
 ---
 

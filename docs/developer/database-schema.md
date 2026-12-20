@@ -133,6 +133,41 @@ High-volume AdGuard Home DNS query logs are stored in a dedicated DuckDB databas
 - `dns_logs`: Per-query records linked to `device_id`, `domain_id`, query type, blocked status, and timestamp.
 - `dns_device_hourly`: Hourly per-device DNS aggregates (`device_id`, `hour`, `total_queries`, `blocked_queries`, `avg_response_ms`) rolled up before raw `dns_logs` are pruned.
 
+## Data Retention, Rollups & Compaction
+
+To keep storage bounded on Raspberry Pi / SD-card deployments without losing long-term analytics, IPLoom runs an automated maintenance pipeline (`backend/app/services/maintenance/`).
+
+### Configurable Retention Settings
+All retention windows are stored in the `config` table and configurable under **Settings → Data Retention** (`0` disables pruning for that category):
+
+| Config Key | Default | Tables Pruned |
+| :--- | :---: | :--- |
+| `retention_scans_days` | `30` days | `scans`, `scan_results` (skips active `running`/`queued` scans) |
+| `retention_status_history_days` | `90` days | `device_status_history` |
+| `retention_history_days` | `30` days | `device_traffic_history`, `wifi_signal_history`, and their hourly rollups |
+| `retention_dns_days` | `10` days | `dns_logs`, orphan `dns_domains`, and expired `dns_device_hourly` |
+| `retention_notifications_days` | `30` days | `notifications` |
+
+### Hourly Rollups Before Deletion
+Before raw high-frequency telemetry is deleted, IPLoom aggregates it into hourly buckets using `date_trunc('hour', ...)`:
+- **`device_traffic_history` & `wifi_signal_history`** older than **7 days** roll into `device_traffic_hourly` and `wifi_signal_hourly`.
+- **`dns_logs`** older than **`retention_dns_days`** roll into `dns_device_hourly`.
+- Analytics endpoints transparently `UNION ALL` hourly rollups with recent raw rows so charts remain continuous across 30–90+ day ranges.
+
+### Automated Nightly Maintenance & Compaction
+- **Schedule:** Runs nightly at **00:00 local time** (`TZ`).
+- **Sequential flow:**
+  1. **Rollup & Prune:** Aggregates eligible raw rows into hourly tables, deletes expired rows in batches, and runs `CHECKPOINT` on both `final_scanner.duckdb` and `dns_logs.duckdb` to keep WAL files small.
+  2. **Selective Compaction:** Because DuckDB `DELETE` + `CHECKPOINT` marks pages for internal reuse without shrinking the `.duckdb` file size on disk, IPLoom selectively compacts only the database(s) that had rows deleted. Compaction copies live data into a fresh temporary file via `COPY FROM DATABASE` and atomically swaps it into place (`os.replace()`).
+- **Safety guards:**
+  - Serialized via `maintenance_lock` (concurrent manual triggers return `409 Conflict`).
+  - Respects `DUCKDB_THREADS=1`, drains background notification writes before swapping, skips compaction if scans are active, and requires sufficient free disk space (`507 Insufficient Storage` if free space is too low).
+
+### Manual Maintenance (UI & API)
+Trigger on-demand pruning, compaction, and backup/restore from [Settings → Storage & Data](../guide/settings.md#5-storage-data-retention-backup), or programmatically via the `/api/v1/system/*` endpoints documented in [API Reference — System Backup, Restore & Maintenance](api-reference.md#system-backup-restore-maintenance-constants).
+
+![Storage & Data Maintenance Panel](../img/settings-storage.png)
+
 ## Performance Optimization
 
 IPLoom uses specialized indexes to ensure that historical queries remain fast even after months of data collection:

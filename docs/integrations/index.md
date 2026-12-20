@@ -3,7 +3,9 @@
 IPLoom integrates with your router, DNS resolver, mesh Wi-Fi, VPN overlay, and smart home platform to enrich discovered devices with real-time telemetry and controls.
 
 > [!IMPORTANT]
-> **Enrichment vs. Source of Truth:** The local network scanner (ARP + Ping sweep) is the primary source of truth for LAN devices. Integrations enrich existing devices with Wi-Fi RSSI, DNS analytics, traffic stats, and firewall controls.
+> **Enrichment vs. Source of Truth:** The local network scanner (ARP + Ping sweep) is the primary source of truth for LAN devices. Integrations enrich existing devices with Wi-Fi RSSI, DNS analytics, traffic stats, and firewall controls. See [System Architecture](../getting-started/architecture.md#1-local-ip-scan-as-the-definitive-source-of-truth).
+
+![Integrations Configuration in Settings](../img/settings-integrations.png)
 
 <div class="grid cards" markdown>
 
