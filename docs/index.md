@@ -7,15 +7,25 @@
 
 **IPLoom** is a local-first network monitoring, device discovery, and security suite for the modern home — built with FastAPI, DuckDB, and Vue 3.
 
+![IPLoom Dashboard](img/dashboard.png)
+
 <div class="grid cards" markdown>
 
 -   :material-rocket-launch:{ .lg .middle } **Getting Started**
 
     ---
 
-    Deploy IPLoom via Docker or local setup, explore the architecture, and connect the mobile client.
+    Deploy IPLoom via Docker or local setup, review the system architecture, and connect the mobile app.
 
     [:octicons-arrow-right-24: Installation & Setup](getting-started/installation.md)
+
+-   :material-monitor-dashboard:{ .lg .middle } **User Guide**
+
+    ---
+
+    Tour the web UI: Dashboard, Devices, Topology, IP Occupancy, Analytics, Logs, and Settings.
+
+    [:octicons-arrow-right-24: Dashboard & Devices](guide/dashboard-and-devices.md)
 
 -   :material-radar:{ .lg .middle } **Core Features**
 
@@ -37,17 +47,8 @@
 
     ---
 
-    REST API endpoints, payload schemas, and DuckDB time-series storage architecture.
+    REST API endpoints, WebSocket streams, and DuckDB time-series storage architecture.
 
     [:octicons-arrow-right-24: API Reference](developer/api-reference.md)
 
 </div>
-
-## Quick Navigation
-
-| Section | Guides |
-| :--- | :--- |
-| **Getting Started** | [Installation & Setup](getting-started/installation.md) · [Architecture](getting-started/architecture.md) · [Mobile App](getting-started/mobile-app.md) |
-| **Core Features** | [Scanning Engine](features/scanning-engine.md) · [Device Classification](features/device-classification.md) · [Access Scheduling](features/access-scheduling.md) · [Data Quotas](features/data-quotas.md) |
-| **Integrations** | [MQTT](integrations/mqtt.md) · [Home Assistant](integrations/home-assistant.md) · [OpenWrt](integrations/openwrt.md) · [AdGuard Home](integrations/adguard.md) · [TP-Link Deco](integrations/deco.md) · [Tailscale](integrations/tailscale.md) |
-| **Developer** | [API Reference](developer/api-reference.md) · [Database Schema](developer/database-schema.md) |

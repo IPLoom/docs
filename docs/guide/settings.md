@@ -1,0 +1,88 @@
+# Settings & Maintenance
+
+The **Settings** page (`/settings`) controls scanning behavior, integration credentials, device classification rules, custom brand assets, and DuckDB storage maintenance across five vertical tabs.
+
+---
+
+## 1. General Settings
+
+Configure core network discovery and system parameters (`/settings?tab=general`):
+- **Target Subnet(s)**: CIDR range(s) swept by the discovery worker (e.g., `192.168.0.0/24`).
+- **Scheduled Scan Interval**: Background sweep cadence (from every 5 minutes to once per day).
+- **General Preferences**: System-wide defaults and UI behavior.
+
+![Settings — General Configuration](../img/settings.png)
+
+---
+
+## 2. Integrations Configuration
+
+Configure, test, and toggle all five external integrations from `/settings?tab=integrations`. Each provider tab includes:
+- Live connection status badge (`Connected` / `Disconnected`) and enable toggle.
+- Masked credential inputs (`••••••`) so saved passwords and API keys are never exposed in plaintext.
+- **Test** button to validate connectivity before saving, **Sync** for an immediate pull, and an expandable **Quick Setup** card with direct links to full documentation.
+
+### OpenWrt Router
+Configure LuCI JSON-RPC URL, credentials, polling interval, and optional wireless AP mode. See [OpenWrt Integration](../integrations/openwrt.md).
+
+![Settings — OpenWrt Configuration](../img/settings-integrations.png)
+
+### MQTT Broker
+Configure broker host, port, credentials, and base topic for real-time presence publishing and Home Assistant auto-discovery. See [MQTT Broker](../integrations/mqtt.md).
+
+![Settings — MQTT Configuration](../img/settings-mqtt.png)
+
+### AdGuard Home
+Configure AdGuard Home base URL, credentials, and DNS log sync interval. See [AdGuard Home](../integrations/adguard.md).
+
+![Settings — AdGuard Home Configuration](../img/settings-adguard.png)
+
+### TP-Link Deco Mesh
+Configure the primary Deco gateway IP, admin password, and satellite polling interval. See [TP-Link Deco Mesh](../integrations/deco.md).
+
+![Settings — TP-Link Deco Configuration](../img/settings-deco.png)
+
+### Tailscale VPN
+Configure your Tailscale API key (`tskey-api-...`), tailnet name, and sync interval. See [Tailscale VPN](../integrations/tailscale.md).
+
+![Settings — Tailscale Configuration](../img/settings-tailscale.png)
+
+---
+
+## 3. Port Lookup & Classification Rules
+
+Manage built-in and custom device classification rules (`/settings?tab=lookup`). Rules match devices by hostname regex, MAC vendor regex, and open TCP ports to automatically assign icons and categories. See [Device Classification](../features/device-classification.md) for rule evaluation logic.
+
+![Settings — Classification & Port Lookup Rules](../img/settings-classification.png)
+
+Click **Add Rule** (or the pencil icon on any rule) to open the interactive rule editor with icon picker and priority control:
+
+![Add / Edit Classification Rule Modal](../img/classification-rule-modal.png)
+
+---
+
+## 4. Custom Assets (Brands & Device Icons)
+
+Personalize device visuals (`/settings?tab=assets`) by uploading custom brand logos or device category icons:
+- Filter by **All**, **Brand Logos**, or **Device Icons**, and search by asset name.
+- Supported formats: `PNG`, `JPG`, `WEBP`, `GIF`, `ICO` (up to **2 MB**; SVG is blocked for security).
+
+![Settings — Custom Assets Gallery](../img/settings-assets.png)
+
+Click **Upload Asset** to drag-and-drop or browse for a new logo/icon:
+
+![Upload Custom Asset Modal](../img/asset-upload-modal.png)
+
+---
+
+## 5. Storage, Data Retention & Backup
+
+Keep DuckDB storage bounded on Raspberry Pi and SD-card deployments (`/settings?tab=storage`):
+- **Live Storage Metrics**: Inspect current disk usage for `final_scanner.duckdb`, `dns_logs.duckdb`, and available host disk space.
+- **Data Retention Windows**: Customize retention days for scans, status history, traffic/Wi-Fi telemetry, DNS logs, and notifications (`0` disables pruning).
+- **On-Demand Prune & Compact**: Run batched retention rollups/pruning or trigger `COPY FROM DATABASE` compaction to physically shrink `.duckdb` files on disk.
+- **Backup & Restore**: Download a full DuckDB backup snapshot or upload a backup file to restore.
+
+For retention config keys, hourly rollups, and the nightly 00:00 maintenance pipeline, see [Database Schema — Data Retention, Rollups & Compaction](../developer/database-schema.md#data-retention-rollups-compaction).
+
+![Settings — Storage & Data Maintenance](../img/settings-storage.png)

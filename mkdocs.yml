@@ -87,6 +87,12 @@ nav:
       - Installation & Setup: getting-started/installation.md
       - Architecture Overview: getting-started/architecture.md
       - Mobile Application: getting-started/mobile-app.md
+  - User Guide:
+      - Dashboard & Devices: guide/dashboard-and-devices.md
+      - Topology & IP Occupancy: guide/topology-and-occupancy.md
+      - Analytics & Security: guide/analytics.md
+      - Logs & Activity: guide/logs-and-activity.md
+      - Settings & Maintenance: guide/settings.md
   - Core Features:
       - Scanning Engine: features/scanning-engine.md
       - Device Classification: features/device-classification.md
@@ -94,12 +100,12 @@ nav:
       - Internet Data Quotas: features/data-quotas.md
   - Integrations:
       - integrations/index.md
-      - MQTT Broker: integrations/mqtt.md
-      - Home Assistant: integrations/home-assistant.md
       - OpenWrt Router: integrations/openwrt.md
       - AdGuard Home: integrations/adguard.md
       - TP-Link Deco Mesh: integrations/deco.md
       - Tailscale VPN: integrations/tailscale.md
+      - MQTT Broker: integrations/mqtt.md
+      - Home Assistant: integrations/home-assistant.md
   - Developer:
       - API Reference: developer/api-reference.md
       - Database Schema: developer/database-schema.md
