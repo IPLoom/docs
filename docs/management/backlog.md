@@ -62,7 +62,9 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [x] **Local dev script & compose cleanup**: Added `dev.sh` and removed obsolete `version: "3.9"` from `docker-compose.yml`.
 - [x] **Reconcile UI framework direction**: Standardized on PrimeVue 4 + Tailwind (`ui/package.json`, `architecture.md`, `AGENTS.md`).
 - [x] **Monochrome theme parity & UX pass** (ADR-012): PrimeVue preset/focus rings/indigo purge, `ErrorBanner` (Occupancy, Dashboard, Topology) + skeletons (Occupancy), aria-labels on icon buttons, Settings unsaved-changes modal, URL-synced Device filters, clickable Dashboard KPIs, keyboard nav in global search, `DeviceTable` badge decluttering, bulk device actions (Trust/Delete).
-- [x] **Dedicated SSH workspace** (`/ssh`): multi-tab terminals, SSH key + OpenSSH cert auth, encrypted saved credentials, Device Details deep-link, `test_ssh_workspace.py`.
+- [x] **Dedicated SSH workspace** (`/ssh`): multi-tab terminals, SSH key + OpenSSH cert auth, encrypted saved credentials, Device Details deep-link, `test_ssh_workspace.py`, recursive confirmed folder upload, and per-host remote (`localStorage`) + local (`IndexedDB`) folder persistence.
+- [x] **Device Lifecycle & Stale Cleanup** (`/devices/lifecycle`, `test_device_lifecycle.py`): configurable `stale_device_days` threshold (default `20`, `0` = off) in Settings → General, `GET /api/v1/devices/lifecycle`, direct-link TopBar `X New · Y Stale` pill, fleet facts & age distribution, and bulk stale removal.
+- [x] **UI Polish**: sleek global thin scrollbars (`ui/src/style.css`) and Settings pinned above the sidebar Collapse/Expand toggle (`Layout.vue`).
 - [ ] **UX follow-ups**: error/retry banners on remaining views (DeviceList, DeviceDetails, Logs), centralize PrimeVue `:pt` overrides, split `DeviceDetails`/`Settings`/`Analytics` into tab components.
 
 ### Mobile Application (Flutter)
