@@ -65,15 +65,17 @@ SFTP reuses the active authenticated SSH session (no second login, strict per-us
 
 ### Target (Remote) Pane
 - **Navigation:** Clickable breadcrumb trail, **Jump-to-Path** edit bar with live folder autocomplete (`↑`/`↓` + `Tab` completion), **Up (`..`)**, **Home (`~`)**, **Show/Hide Dotfiles**, and **Refresh**.
+- **Per-Host Directory Memory:** Automatically remembers the last opened Target directory per host (`ip:port`) in `localStorage` and restores it on reconnect (falling back to home if the directory was removed).
 - **Filter, Sort & Right-Click Menu:** Live filename filter bar, click-to-sort by **Name** or **Size**, symlink indicators, and full right-click context menus on files, folders, and empty space.
 - **File Operations:**
-  - **Upload (`↑`)** via file picker, drag-and-drop onto the Target pane, or one-click send from the Local pane (100 MB cap).
+  - **Upload (`↑`)** via file picker, drag-and-drop onto the Target pane, single-file send, or confirmed recursive folder upload from the Local pane (100 MB cap per file).
   - **Download (`↓`)** to browser downloads — or directly into your open Local PC folder when using the File System Access API.
   - **New File**, **New Folder**, **Rename**, **Permissions (`chmod`)** with `644`/`755`/`600` quick presets, **Copy Path**, and **Delete** (guarded by confirmation modal; protects non-empty directories).
 
 ### Local (Client PC) Pane
-- On Chromium browsers (`localhost` or HTTPS), click **Open Local Folder** (File System Access API) to browse a folder on your PC, upload files directly to the Target pane, and save downloaded Target files directly into that local folder.
-- On browsers/origins without File System Access API support, the Local pane falls back cleanly to a **Drag-and-Drop + Pick Files** upload zone.
+- On Chromium browsers (`localhost` or HTTPS), click **Open Local Folder** (File System Access API) to browse a folder on your PC, upload individual files or all contents of the current folder (recursively creating remote subdirectories after a confirmation prompt showing file count, subfolders, total size, and destination path), and save downloaded Target files directly into that local folder.
+- **Per-Host Local Folder Memory:** Persists the last opened local folder handle and navigated subpath per host (`ip:port`) in browser `IndexedDB` — auto-reopening when permission is still granted, or offering a one-click **Reopen `<folder>`** button after page reload.
+- On browsers/origins without File System Access API support, the Local pane falls back cleanly to folder selection (`webkitdirectory`) and drag-and-drop uploads.
 
 ---
 

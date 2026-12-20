@@ -11,6 +11,7 @@ The top navigation bar is persistent across every screen and provides:
 - **Global Command Search (`Ctrl+K` / `⌘+K`)**: Instantly jump to any device by hostname, display name, IP, MAC address, or vendor, or navigate directly to a page.
 - **Integration Status Pills**: Live color-coded indicators for **OpenWrt**, **AdGuard Home**, **TP-Link Deco**, **Tailscale**, and **MQTT** — green means healthy, amber/red highlights sync errors.
 - **Live WebSocket Indicator**: Confirms real-time push updates are connected (`/api/v1/notifications/ws`).
+- **New & Stale Lifecycle Pill**: Displays live counts (`X New · Y Stale`) for devices discovered in the last 24 hours and offline devices exceeding your configured stale threshold (default `20` days). Clicking the pill navigates directly to **Device Lifecycle** (`/devices/lifecycle`).
 - **Notifications Bell**: Displays unread alert badges for newly discovered devices, policy triggers, and integration warnings.
 - **Theme Toggle**: Switch between Light and Dark themes (persisted in browser `localStorage`).
 
@@ -61,6 +62,14 @@ The **Devices** page (`/devices`) is your complete hardware ledger.
 Click **Find New** on the Devices toolbar to launch the streaming subnet discovery modal. Devices appear progressively as ARP/ping responses arrive and can be onboarded individually.
 
 ![Live Subnet Discovery Modal](../img/discovery-modal.png)
+
+### Device Lifecycle & Stale Cleanup
+Navigate to `/devices/lifecycle` (or click the **New / Stale** pill in the Top Bar) to review recent arrivals and clean up long-offline devices:
+- **KPI Strip**: New arrivals (24h / 7d), Stale devices (`≥ N` days offline), Randomized MAC count (locally-administered MACs common on guest phones), and Average Fleet Age with trust percentage.
+- **Fleet Facts & Age Distribution**: Highlights your oldest Network Veteran, Latest Arrival, Longest Ghost, Top Stale Sources, and a visual age distribution (`< 24h`, `1–7d`, `7–30d`, `30–90d`, `90d+`).
+- **Actionable Tabs**: Bulk-select and remove stale offline devices (with confirmation modal) or trust/inspect/remove newly discovered devices from the last 7 days. Configure the offline threshold (`stale_device_days`, default `20`, `0` = off) in **Settings → General → Device Lifecycle**.
+
+![Device Lifecycle — Fleet Facts, Age Distribution & Stale Cleanup](../img/device-lifecycle.png)
 
 ---
 

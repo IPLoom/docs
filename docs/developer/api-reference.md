@@ -32,7 +32,8 @@ A live, interactive Swagger UI is available at:
 ### Devices
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/devices/` | List discovered devices (paginated, filterable, sortable). |
+| `GET` | `/devices/` | List discovered devices (paginated, filterable, sortable; `global_stats` includes `stale_count` and `stale_days`). |
+| `GET` | `/devices/lifecycle` | Return new (7d / 24h) and stale (`offline >= stale_device_days`) devices plus fleet age distribution, randomized MAC counts, and highlights. |
 | `GET` | `/devices/{id}` | Get detailed metadata for a specific device, including ports, traffic history, and linked `vpn_nodes`. |
 | `PATCH` | `/devices/{id}` | Partially update device settings (display name, trust status, type, etc.). |
 | `PUT` | `/devices/{id}` | Update device fields. |
