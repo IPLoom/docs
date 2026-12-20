@@ -23,6 +23,7 @@ A live, interactive Swagger UI is available at:
 ### Config
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
+| `GET` | `/config/discover` | Return cached network subnet discovery results (public pre-onboarding; requires Bearer auth after onboarding is completed). |
 | `GET` | `/config/` | List all system config keys (sensitive values masked as `******`). |
 | `GET` | `/config/{key}` | Get a specific config key. |
 | `PUT` | `/config/{key}` | Update a single config key. |
@@ -39,6 +40,7 @@ A live, interactive Swagger UI is available at:
 | `DELETE` | `/devices/{id}` | Remove a device from the inventory. |
 | `DELETE` | `/devices/` | Factory reset — remove all devices from the inventory. |
 | `GET` | `/devices/{id}/access-status` | Get resolved internet access/policy status (manual, schedule, quota). |
+| `GET` | `/devices/{id}/upstream-history` | List chronological upstream/roaming transitions for a device (`limit` 1–200, default 50) with resolved parent names. |
 | `POST` | `/devices/onboard` | Manually onboard a device by IP/MAC. |
 | `POST` | `/devices/{id}/lookup-vendor` | Run on-demand OUI vendor lookup for a device. |
 | `GET` | `/devices/export/json` | Export device inventory as JSON. |
@@ -81,6 +83,8 @@ A live, interactive Swagger UI is available at:
 | `DELETE` | `/assets/{id}` | Remove custom asset from server storage and database. |
 
 ### Integrations
+*(Manual sync endpoints `POST /integrations/*/sync` return `409 Conflict` if a sync for that integration is already running.)*
+
 - **OpenWrt**:
   - `/integrations/openwrt/config` (`GET`/`POST`): Read or save OpenWrt credentials
   - `/integrations/openwrt/verify` (`POST`): Test OpenWrt ubus/SSH connectivity
@@ -147,7 +151,7 @@ A live, interactive Swagger UI is available at:
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/system/backup` | Download a DuckDB database backup file. |
-| `POST` | `/system/restore` | Upload and restore a DuckDB database backup file. |
+| `POST` | `/system/restore` | Upload and restore a DuckDB database backup file (streamed to temp file with 512 MB cap and read-only DuckDB validation before atomic swap). |
 | `GET` | `/system/storage` | Return current main DB, DNS DB, and free disk sizes in bytes. |
 | `POST` | `/system/prune` | Trigger background hourly rollups, batched retention pruning, and WAL checkpoints (`202 Accepted`, `409` if maintenance is already running). |
 | `GET` | `/system/prune/status` | Poll progress and deleted row counts of the background prune job. |
@@ -165,4 +169,4 @@ Authorization: Bearer <your_jwt_token>
 
 ## Data Formats
 
-All API requests and responses use **JSON**. Timestamps are returned in **ISO 8601** format (UTC).
+All API requests and responses use **JSON**. Timestamps are returned in **ISO 8601** format (UTC). Paginated and history endpoints enforce explicit `Query(ge=1, le=...)` validation bounds on `page`, `limit`, and window parameters (`422 Unprocessable Entity` when out of range).

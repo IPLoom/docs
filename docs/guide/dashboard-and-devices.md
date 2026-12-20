@@ -107,5 +107,6 @@ Any device with TCP port `22` open displays a **Terminal (`>_`)** icon inside th
 
 - Enter your target host's **Username** and **Password** and click **Connect Session**.
 - Sessions run interactively in-browser and authenticate against the IPLoom backend via `verify_ws_token()`.
+- **SSH Host-Key Verification (TOFU):** On first connection to a host, IPLoom displays its **SHA-256 host key fingerprint** and asks you to trust and save it to `/data/ssh_known_hosts`. If a previously trusted host presents a different key, IPLoom blocks the connection with a mismatch warning until you explicitly verify or replace the stored key.
 
 ![Integrated Web SSH Terminal Modal](../img/ssh-terminal.png)

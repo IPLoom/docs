@@ -68,7 +68,7 @@ services:
 ```
 
 ### 4. Persistent Storage
-All persistent state (`final_scanner.duckdb`, `dns_logs.duckdb`, `.secret_key`, `assets/`, `system.jsonl`, `discovery.json`) is stored under **`/data`** inside the container. Map a single host directory to `/data`:
+All persistent state (`final_scanner.duckdb`, `dns_logs.duckdb`, `.secret_key`, `ssh_known_hosts`, `openwrt_stats.json`, `assets/`, `system.jsonl`, `discovery.json`) is stored under **`/data`** inside the container. Map a single host directory to `/data`:
 
 ```yaml
 volumes:

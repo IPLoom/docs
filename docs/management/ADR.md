@@ -115,3 +115,23 @@ Tracks key engineering and operational decisions for IPLoom.
   - Add `POST /api/v1/devices/{target_id}/merge` to consolidate duplicate devices (e.g., randomized MACs) across main DB tables, `vpn_nodes`, and `dns_logs.duckdb`.
   - Link `vpn_nodes` to `devices` via nullable `vpn_nodes.device_id` (auto-linked on Tailscale sync via `?fields=all` LAN endpoint IP or unique hostname, plus manual link/unlink via `PATCH /integrations/tailscale/devices/{id}`), attribute linked Tailscale IPs in AdGuard DNS sync, surface Tailscale details in the Device Details Overview sidebar, and navigate Tailscale table clicks directly to `/devices/{device_id}`.
 - **Consequences:** Prevents DHCP IP-reuse hijacking and duplicate MAC rows, enables clean device deduplication, and gives Tailscale-enabled LAN devices a unified view without polluting `devices` with remote VPN peers.
+
+---
+
+## ADR-011: Cursor-Safe DuckDB Lifecycle, Atomic Rollups, Validated Restore & SSH Host-Key TOFU
+
+- **Date:** 2026-12-20
+- **Status:** Accepted
+- **Context:** Hardening audits across Waves 1–5 identified five reliability and security gaps:
+  1. `close_shared_connection()` could close the shared DuckDB handle while background workers or HTTP threads still held live cursors.
+  2. Retention rollups inserted hourly buckets and deleted raw rows in separate statements, risking duplicate/lost data if interrupted mid-batch.
+  3. `POST /api/v1/system/restore` buffered uploads in memory and replaced the live DB file before validating that the upload was a readable DuckDB database.
+  4. The WebSocket SSH proxy used `paramiko.AutoAddPolicy()`, silently accepting any host key without MITM visibility.
+  5. Integration URLs (`OpenWrt`, `AdGuard`, `Deco`) had no scheme/link-local SSRF guard, overlapping integration syncs could race, and `/config/discover` remained unauthenticated post-onboarding.
+- **Decision:**
+  - Wrap cursors in `_ManagedCursor` with a condition-variable drain gate (`close_shared_connection(drain_timeout=10.0)`) so maintenance/restore/shutdown drains active cursors before closing.
+  - Wrap each 1-day retention rollup + delete chunk in an explicit `BEGIN TRANSACTION` / `COMMIT` / `ROLLBACK`.
+  - Stream `POST /api/v1/system/restore` uploads to a temp file capped at 512 MB, validate with a read-only `duckdb.connect(..., read_only=True)` probe, then drain and atomically swap.
+  - Replace `AutoAddPolicy()` with Trust-On-First-Use (TOFU) persisted in `/data/ssh_known_hosts`, prompting the user with the SHA-256 fingerprint on first connect and rejecting changed keys unless explicitly trusted.
+  - Add `validate_integration_url()` SSRF guard, per-integration sync overlap locks (`409 Conflict`), post-onboarding Bearer auth on `GET /config/discover`, and explicit `Query(ge=1, le=...)` bounds on paginated endpoints.
+- **Consequences:** Safe DuckDB shutdown/restore/compaction under load, crash-resilient rollups, MITM visibility on web SSH sessions, and bounded API/integration surfaces.

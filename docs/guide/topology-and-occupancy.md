@@ -25,7 +25,7 @@ Every node displays a color-coded status halo in the top-left legend:
 - **Node Inspection**: Click any node to open its side panel with IP, MAC, traffic rate, open port warnings, and a direct link to **Device Details**.
 
 > [!TIP]
-> Parent-child links between your router, mesh satellites, and wireless clients are populated automatically when [TP-Link Deco](../integrations/deco.md) or [OpenWrt](../integrations/openwrt.md) is enabled.
+> Parent-child links between your router, mesh satellites, and wireless clients are populated automatically when [TP-Link Deco](../integrations/deco.md) or [OpenWrt](../integrations/openwrt.md) is enabled. Deco has primary priority for live mesh clients (45-minute freshness window), while OpenWrt links wireless clients not claimed by Deco. Manually pinning an **Upstream Connection** in Device Details overrides auto-hubbing until cleared back to **Main Gateway (Default)**. Every upstream transition is logged in the **Roaming / Upstream History** card on the device's Network tab.
 
 ![Network Topology Graph](../img/topology.png)
 

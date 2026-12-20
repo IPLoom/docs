@@ -124,6 +124,7 @@ Stores data consumption metrics gathered from integrations like **OpenWrt**.
 | `integrations` | Stored configuration and enabled state for OpenWrt, AdGuard Home, TP-Link Deco, and Tailscale. |
 | `vpn_nodes` | Imported remote overlay nodes (e.g., Tailscale) with IP, OS, client version, and trust state. |
 | `wifi_signal_history` | Historical Wi-Fi RSSI / band telemetry collected from Deco and OpenWrt integrations. |
+| `device_upstream_history` | Transition-only log of upstream parent changes (`from_parent_id`, `to_parent_id`, `connection_type`, `band`, `rssi`, `source`) for roaming history. |
 | `notifications` | Persistent alert log (new devices, scans, policy events) with read/unread state. |
 | `custom_assets` | Uploaded and seeded brand/device icon metadata. |
 | `device_traffic_hourly` | Hourly bandwidth rollups (`device_id`, `hour`, `rx_bytes`, `tx_bytes`, `down_rate`, `up_rate`, `samples`) aggregated from `device_traffic_history` after 7 days. |
@@ -145,7 +146,7 @@ All retention windows are stored in the `config` table and configurable under **
 | Config Key | Default | Tables Pruned |
 | :--- | :---: | :--- |
 | `retention_scans_days` | `30` days | `scans`, `scan_results` (skips active `running`/`queued` scans) |
-| `retention_status_history_days` | `90` days | `device_status_history` |
+| `retention_status_history_days` | `90` days | `device_status_history`, `device_upstream_history` |
 | `retention_history_days` | `30` days | `device_traffic_history`, `wifi_signal_history`, and their hourly rollups |
 | `retention_dns_days` | `10` days | `dns_logs`, orphan `dns_domains`, and expired `dns_device_hourly` |
 | `retention_notifications_days` | `30` days | `notifications` |
