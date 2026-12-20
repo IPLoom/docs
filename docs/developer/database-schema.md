@@ -161,7 +161,7 @@ Before raw high-frequency telemetry is deleted, IPLoom aggregates it into hourly
 - Analytics endpoints transparently `UNION ALL` hourly rollups with recent raw rows so charts remain continuous across 30–90+ day ranges.
 
 ### Automated Nightly Maintenance & Compaction
-- **Schedule:** Runs nightly at **00:00 local time** (`TZ`).
+- **Schedule:** Runs nightly at **00:00 local time** (using `config.timezone` from **Settings → General → System Timezone**, falling back to container `TZ`). Updating the timezone immediately reschedules the next run.
 - **Sequential flow:**
   1. **Rollup & Prune:** Aggregates eligible raw rows into hourly tables, deletes expired rows in batches, and runs `CHECKPOINT` on both `final_scanner.duckdb` and `dns_logs.duckdb` to keep WAL files small.
   2. **Selective Compaction:** Because DuckDB `DELETE` + `CHECKPOINT` marks pages for internal reuse without shrinking the `.duckdb` file size on disk, IPLoom selectively compacts only the database(s) that had rows deleted. Compaction copies live data into a fresh temporary file via `COPY FROM DATABASE` and atomically swaps it into place (`os.replace()`).
@@ -185,8 +185,9 @@ IPLoom uses specialized indexes to ensure that historical queries remain fast ev
 
 All temporal columns (such as `last_seen`, `changed_at`, `started_at`, etc.) are standardized across the entire system:
 - **Database Storage**: Timestamps are stored in UTC (timezone-naive or timezone-aware matching UTC offsets). DuckDB connections are configured globally with `SET TimeZone='UTC'`.
+- **Server Local Time**: Internet access schedules, nightly maintenance (`00:00`), and calendar analytics ranges (`Yesterday`, `MTD`, `Last Month`, `YTD`) resolve using `config.timezone` (IANA via `zoneinfo` + bundled `tzdata`), falling back to the `TZ` environment variable.
 - **Client Presentation**: Timezone shifting is performed presentationally on the client-side.
-  - *Web UI*: ApexCharts graphs disable default UTC formatting (`datetimeUTC: false`) to automatically convert and render timestamps in the user's local browser timezone. Luxon parsed DateTimes are localized using `.toLocal()`.
+  - *Web UI*: ApexCharts graphs disable default UTC formatting (`datetimeUTC: false`) to automatically convert and render timestamps in the user's local browser timezone. Luxon parsed DateTimes (`parseUTC` / `formatDate`) are localized using `.toLocal()`, and the Traffic Heatmap passes exact `tz_offset` minutes to DuckDB for half-hour timezone accuracy (e.g., `Asia/Kolkata` `+05:30`).
   - *Mobile App*: Flutter's parsed DateTimes use `.toLocal()` to format and display chart labels and event streams in the device's local timezone.
 
 ## Manual Database Access

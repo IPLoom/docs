@@ -9,7 +9,8 @@ The **Settings** page (`/settings`) controls scanning behavior, integration cred
 Configure core network discovery and system parameters (`/settings?tab=general`):
 - **Target Subnet(s)**: CIDR range(s) swept by the discovery worker (e.g., `192.168.0.0/24`).
 - **Scheduled Scan Interval**: Background sweep cadence (from every 5 minutes to once per day).
-- **General Preferences**: System-wide defaults and UI behavior.
+- **System Timezone**: Searchable IANA timezone selector (e.g., `Asia/Kolkata`, `America/New_York`, `UTC`) with a one-click **Use Browser** button. Controls internet access schedules, nightly maintenance (`00:00` local time), and calendar analytics windows (`Yesterday`, `MTD`, `Last Month`, `YTD`). Takes effect immediately without restarting the container; leave blank to fall back to the `TZ` environment variable.
+- **UI Appearance**: System-wide defaults such as hiding offline devices.
 
 ![Settings — General Configuration](../img/settings.png)
 

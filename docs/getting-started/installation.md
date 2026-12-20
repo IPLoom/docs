@@ -46,7 +46,7 @@ Configure the container behavior using these environment variables:
 | `DUCKDB_DNS_MEMORY_LIMIT` | `512MB` (`128MB` in Compose) | DNS DuckDB memory cap before spilling to disk. |
 | `ASSETS_DIR` | `/data/assets` | Directory for uploaded custom brand and device icons. |
 | `WORKERS` | `1` | Number of Uvicorn workers (**must stay `1`** — DuckDB single-writer locking and in-process schedulers require a single worker). |
-| `TZ` | `UTC` | Container timezone (e.g., `Asia/Kolkata`, `America/New_York`). |
+| `TZ` | `UTC` | Default container timezone (e.g., `Asia/Kolkata`, `America/New_York`; `tzdata` is bundled). Can also be changed live anytime in **Settings → General → System Timezone**. |
 
 ### 3. Docker Compose
 Create a `docker-compose.yml` file:
