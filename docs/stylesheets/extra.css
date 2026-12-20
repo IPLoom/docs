@@ -1,0 +1,12 @@
+/* Crisp framing for light-theme screenshots on both light and dark MkDocs palettes */
+.md-typeset img:not(.twemoji):not([alt*="badge"]):not([src*="shields.io"]):not([src*="readthedocs.org"]):not([src*="actions/workflows"]) {
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset img:not(.twemoji):not([alt*="badge"]):not([src*="shields.io"]):not([src*="readthedocs.org"]):not([src*="actions/workflows"]) {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}

@@ -46,9 +46,19 @@ theme:
     - content.action.view
     - toc.follow
 
+extra_css:
+  - stylesheets/extra.css
+
 plugins:
   - search
   - gh-admonitions
+  - glightbox:
+      touchNavigation: true
+      loop: false
+      effect: zoom
+      zoomable: true
+      draggable: true
+      auto_caption: true
 
 markdown_extensions:
   - admonition
@@ -87,6 +97,7 @@ nav:
       - Installation & Setup: getting-started/installation.md
       - Architecture Overview: getting-started/architecture.md
       - Mobile Application: getting-started/mobile-app.md
+      - FAQ & Recovery: getting-started/faq.md
   - User Guide:
       - Dashboard & Devices: guide/dashboard-and-devices.md
       - Topology & IP Occupancy: guide/topology-and-occupancy.md
@@ -109,3 +120,4 @@ nav:
   - Developer:
       - API Reference: developer/api-reference.md
       - Database Schema: developer/database-schema.md
+      - Release Notes: https://github.com/IPLoom/IPLoom-Home-Network-Management-System/releases

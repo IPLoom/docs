@@ -1,2 +1,3 @@
 mkdocs-material>=9.5,<10
 mkdocs-github-admonitions-plugin>=0.1.1
+mkdocs-glightbox>=0.4.0
