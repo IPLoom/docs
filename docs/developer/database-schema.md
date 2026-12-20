@@ -129,6 +129,7 @@ Stores data consumption metrics gathered from integrations like **OpenWrt**.
 | `custom_assets` | Uploaded and seeded brand/device icon metadata. |
 | `ssh_keys` | Reusable SSH private keys (Ed25519/RSA/ECDSA), optional passphrases (both Fernet-encrypted), optional OpenSSH certificates, and SHA-256 fingerprints. |
 | `ssh_profiles` | Opt-in saved per-host SSH profiles (`ip`, `port`, `username`, `auth_type`, `key_id`, or Fernet-encrypted `password_enc`). |
+| `ssh_snippets` | User-saved reusable quick shell commands (`id`, `name`, `command`) for the SSH workspace. |
 | `device_traffic_hourly` | Hourly bandwidth rollups (`device_id`, `hour`, `rx_bytes`, `tx_bytes`, `down_rate`, `up_rate`, `samples`) aggregated from `device_traffic_history` after 7 days. |
 | `wifi_signal_hourly` | Hourly Wi-Fi signal rollups (`device_id`, `hour`, `min/avg/max_rssi`, `band`, `mesh_node`, `samples`) aggregated from `wifi_signal_history` after 7 days. |
 

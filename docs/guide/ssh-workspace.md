@@ -13,6 +13,7 @@ The **SSH** workspace (`/ssh` in the left sidebar) is a full browser-based SSH c
 - **Hide / Show Hosts:** Click **Hide Hosts** in the header to reclaim horizontal space when working in Side Split or WinSCP layout; the terminal automatically refits via `ResizeObserver`.
 - **Device Details Deep-Link:** Clicking the **Terminal (`>_`)** icon on any device's Open Ports card navigates directly to `/ssh` with that host pre-selected in a new tab.
 - **Multi-Tab Concurrency:** Open multiple independent tabs (even multiple sessions to the same host), each with its own live status dot (`Connected`, `Connecting`, `Disconnected`), copy screen text, clear, font zoom (`A-` / `A+`), reconnect, and disconnect controls.
+- **Terminal Right-Click Menu & Quick Commands:** Right-click inside the terminal for **Copy Selection**, **Paste**, **Clear Terminal**, **Save Selection as Command**, and a **Quick Commands ▸** fan-out submenu (built-in homelab commands + user-created custom snippets). Selecting a command inserts it into the prompt without executing so you can edit flags or arguments before pressing Enter.
 
 ---
 
