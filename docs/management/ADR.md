@@ -101,3 +101,17 @@ Tracks key engineering and operational decisions for IPLoom.
 - **Context:** The custom Vue 3 `DocViewer` SPA on `iploom.github.io` lacked search, section hierarchy, TOC navigation, and required manual Vite rebuilds committed to git.
 - **Decision:** Rename repo to `IPLoom/docs`, remove the custom Vue SPA and built `assets/`, configure MkDocs Material (`primary: black`) with `.readthedocs.yaml` (`https://iploom.readthedocs.io/`), organize content under `getting-started/`, `features/`, `integrations/`, and `developer/` (excluding `management/**`), and centralize in-app docs links in `ui/src/config/integrationDocs.js`.
 - **Consequences:** Automatic webhook builds on push, full-text search, clean URLs, Mermaid + GFM alert support, zero frontend doc-viewer maintenance, and contextual setup guides inside Settings and Integrations pages.
+
+---
+
+## ADR-010: Canonical Lowercase MAC Identity, Device Merge & Nullable `vpn_nodes.device_id` Link
+
+- **Date:** 2026-12-20
+- **Status:** Accepted
+- **Context:** `devices.id` (UUID) is the primary key referenced by all telemetry/policy tables and `dns_logs.duckdb`, but `devices.mac` had no `UNIQUE` constraint, `format_mac()` stored uppercase while OpenWrt queried lowercase, and IP fallbacks in `devices.py` and `openwrt.py` matched rows that already owned a different MAC (allowing DHCP reuse to hijack existing devices). Meanwhile, Tailscale `vpn_nodes` (L3 overlay without MACs) were completely disconnected from LAN `devices`.
+- **Decision:**
+  - Keep `devices.id` (UUID) as immutable PK; canonicalize `format_mac()` to lowercase `aa:bb:cc:dd:ee:ff`, add a startup migration to normalize and deduplicate `devices.mac`, and enforce `CREATE UNIQUE INDEX idx_devices_mac_unique ON devices(mac)` (preserving multiple `NULL`s for L3/MAC-less hosts).
+  - Restrict IP fallback in `batch_upsert_devices()` and `openwrt.py` to `mac IS NULL` rows only.
+  - Add `POST /api/v1/devices/{target_id}/merge` to consolidate duplicate devices (e.g., randomized MACs) across main DB tables, `vpn_nodes`, and `dns_logs.duckdb`.
+  - Link `vpn_nodes` to `devices` via nullable `vpn_nodes.device_id` (auto-linked on Tailscale sync via `?fields=all` LAN endpoint IP or unique hostname, plus manual link/unlink via `PATCH /integrations/tailscale/devices/{id}`), attribute linked Tailscale IPs in AdGuard DNS sync, surface Tailscale details in the Device Details Overview sidebar, and navigate Tailscale table clicks directly to `/devices/{device_id}`.
+- **Consequences:** Prevents DHCP IP-reuse hijacking and duplicate MAC rows, enables clean device deduplication, and gives Tailscale-enabled LAN devices a unified view without polluting `devices` with remote VPN peers.

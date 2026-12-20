@@ -32,9 +32,10 @@ A live, interactive Swagger UI is available at:
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/devices/` | List discovered devices (paginated, filterable, sortable). |
-| `GET` | `/devices/{id}` | Get detailed metadata for a specific device. |
+| `GET` | `/devices/{id}` | Get detailed metadata for a specific device, including ports, traffic history, and linked `vpn_nodes`. |
 | `PATCH` | `/devices/{id}` | Partially update device settings (display name, trust status, type, etc.). |
 | `PUT` | `/devices/{id}` | Update device fields. |
+| `POST` | `/devices/{id}/merge` | Merge a duplicate `source_id` device into `{id}` (re-points history, ports, quotas, schedules, `vpn_nodes`, and DNS logs, then deletes source). |
 | `DELETE` | `/devices/{id}` | Remove a device from the inventory. |
 | `DELETE` | `/devices/` | Factory reset — remove all devices from the inventory. |
 | `GET` | `/devices/{id}/access-status` | Get resolved internet access/policy status (manual, schedule, quota). |
@@ -103,8 +104,8 @@ A live, interactive Swagger UI is available at:
   - `/integrations/tailscale/config` (`GET`/`POST`): Read or save API key configuration and sync intervals
   - `/integrations/tailscale/verify` (`POST`): Verify Tailscale API key permissions
   - `/integrations/tailscale/sync` (`POST`): Run immediate background synchronization of vpn nodes
-  - `/integrations/tailscale/devices` (`GET`): List all imported Tailscale VPN overlay nodes
-  - `/integrations/tailscale/devices/{id}` (`PATCH`/`DELETE`): Modify VPN node trust status or remove the node
+  - `/integrations/tailscale/devices` (`GET`): List all imported Tailscale VPN overlay nodes with linked LAN device info
+  - `/integrations/tailscale/devices/{id}` (`PATCH`/`DELETE`): Update VPN node trust status, link/unlink `device_id`, or remove the node
 - **MQTT**:
   - `/mqtt/status` (`GET`): Broker configuration status
   - `/mqtt/test` (`POST`): Test MQTT broker connectivity

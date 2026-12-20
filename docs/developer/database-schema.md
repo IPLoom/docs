@@ -84,7 +84,9 @@ erDiagram
 ## Key Tables
 
 ### `devices`
-The core inventory of your network. Every unique MAC address discovered is stored here. 
+The core inventory of your network. Each device has an immutable UUID primary key (`id`) referenced by all child tables and `dns_logs.duckdb`.
+- **Canonical MAC Identity**: `mac` is normalized to lowercase (`aa:bb:cc:dd:ee:ff`) and protected by a `UNIQUE` index (`idx_devices_mac_unique`). Multiple `NULL` values remain allowed for Layer-3 / MAC-less hosts, while IP fallbacks only match MAC-less rows to prevent DHCP reuse hijacking.
+- **VPN Linking**: Tailscale nodes live in `vpn_nodes` and optionally link to `devices.id` via a nullable `device_id` column (`idx_vpn_nodes_device_id`).
 - **Policy Flags**: Tracks the current blocking state across multiple layers:
     - `is_manual_block`: Administrator manual override.
     - `is_manual_unblock`: High-priority administrator unblock (bypasses all other rules).
