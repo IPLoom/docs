@@ -8,7 +8,7 @@ Official documentation repository for **IPLoom** — published on **[Read the Do
 
 ## Sections
 
-- **Getting Started**: [Installation & Setup](./docs/getting-started/installation.md) · [Architecture](./docs/getting-started/architecture.md) · [Mobile App](./docs/getting-started/mobile-app.md)
+- **Getting Started**: [Installation & Setup](./docs/getting-started/installation.md) · [Architecture](./docs/getting-started/architecture.md) · [Mobile App](./docs/getting-started/mobile-app.md) · [FAQ & Recovery](./docs/getting-started/faq.md)
 - **User Guide**: [Dashboard & Devices](./docs/guide/dashboard-and-devices.md) · [Topology & IP Occupancy](./docs/guide/topology-and-occupancy.md) · [Analytics & Security](./docs/guide/analytics.md) · [Logs & Activity](./docs/guide/logs-and-activity.md) · [Settings & Maintenance](./docs/guide/settings.md)
 - **Core Features**: [Scanning Engine](./docs/features/scanning-engine.md) · [Device Classification](./docs/features/device-classification.md) · [Access Scheduling](./docs/features/access-scheduling.md) · [Data Quotas](./docs/features/data-quotas.md)
 - **Integrations**: [Overview](./docs/integrations/index.md) · [OpenWrt](./docs/integrations/openwrt.md) · [AdGuard Home](./docs/integrations/adguard.md) · [TP-Link Deco](./docs/integrations/deco.md) · [Tailscale](./docs/integrations/tailscale.md) · [MQTT](./docs/integrations/mqtt.md) · [Home Assistant](./docs/integrations/home-assistant.md)
