@@ -21,9 +21,17 @@ IPLoom integrates with your router, DNS resolver, mesh Wi-Fi, VPN overlay, and s
 
     ---
 
-    Pull DNS query logs, blocked domains, and per-device 24-hour DNS analytics.
+    Pull paginated DNS query logs, run domain filter checks, manage Exclusive Allowlist & rewrites, and drive Deep DNS analytics.
 
     [:octicons-arrow-right-24: AdGuard Guide](adguard.md)
+
+-   :material-shield-half-full:{ .lg .middle } **Pi-hole v6**
+
+    ---
+
+    Connect Pi-hole v6 REST API to ingest DNS queries and unlock the full Deep DNS Security analytics suite.
+
+    [:octicons-arrow-right-24: Pi-hole v6 Guide](pihole.md)
 
 -   :material-wifi:{ .lg .middle } **TP-Link Deco Mesh**
 
@@ -63,8 +71,9 @@ IPLoom integrates with your router, DNS resolver, mesh Wi-Fi, VPN overlay, and s
 
 | Integration | Protocol | Pull / Push | Key Capabilities |
 | :--- | :--- | :--- | :--- |
-| **OpenWrt** | LuCI JSON-RPC (`ubus`) | Pull (15m) | DHCP leases, `nlbwmon` traffic, instant block, schedules, quotas |
-| **AdGuard Home** | REST API | Pull (5m) | DNS query logs, block detection, per-device 24h DNS stats |
+| **OpenWrt** | LuCI JSON-RPC (`ubus`) | Pull (15m) | DHCP leases, `nlbwmon` traffic, router health, port forwards, instant block, schedules, quotas |
+| **AdGuard Home** | REST API | Pull (5m) | Paginated DNS logs, Deep DNS analytics, Domain Filter Test, Exclusive Allowlist, DNS Rewrites |
+| **Pi-hole v6** | REST API v6 | Pull (5m) | Incremental DNS query logs, blocking stats, Deep DNS analytics |
 | **TP-Link Deco** | Local CGI (AES/RSA) | Pull (1m) | Satellite node mapping, RSSI history, band & speed metrics |
-| **Tailscale** | Tailscale REST API | Pull (15m) | Tailnet node inventory, online status, trust auditing |
-| **MQTT / HA** | MQTT (`paho-mqtt`) | Push (Real-time) | Presence topics, LWT health, Home Assistant auto-discovery |
+| **Tailscale** | Tailscale REST API | Pull (15m) | Tailnet nodes, LAN linking, key expiry alerts, exit nodes & subnet routes |
+| **MQTT / HA** | MQTT (`paho-mqtt`) | Push (Real-time) | Presence topics, LWT health, enriched Home Assistant Discovery sensors |

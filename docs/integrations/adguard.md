@@ -7,12 +7,12 @@ Integrate your AdGuard Home instance with IPLoom to unlock DNS-level analytics, 
 IPLoom uses a **"Pull" model**, periodically connecting to the AdGuard Home REST API (`/control/querylog`, `/control/stats`) to fetch DNS query logs. By default, it polls every **5 minutes** (configurable).
 
 **Features:**
-- **DNS Query Logs**: Stores up to the latest **1,000 queries** per sync cycle into a dedicated DNS database.
-- **Block Detection**: Identifies blocked queries from statuses like `FilteredBlackList`, `SafeBrowsing`, and `ParentalControl`.
-- **Per-Device Analytics**: Maps DNS client IPs to known IPLoom devices and aggregates **24-hour query and block counts**.
-- **DNS Analytics View**: Enables the **Analytics** page in the UI with domain-level, device-level, and category-level breakdowns.
-- **Configurable Retention**: Raw DNS logs are automatically rolled up into hourly per-device aggregates (`dns_device_hourly`) and pruned after `retention_dns_days` (default **10 days**, configurable in Settings).
-- **Device Card Stats**: Each device card shows live `queries_24h` and `blocked_24h` counters sourced from AdGuard data.
+- **Paginated DNS Query Logs**: Walks `/control/querylog` using `older_than` cursors (up to 10 pages × 1,000 queries per sync) into a dedicated DuckDB database (`dns_logs.duckdb`) without dropping bursts.
+- **Rich DNS Metadata**: Captures `rcode` (`NOERROR`, `NXDOMAIN`, `SERVFAIL`), `cached`, `upstream`, `client_proto` (`plain`/`doh`/`dot`/`doq`), `filter_rule`, `etld1` root domain, `first_seen`, and semantic domain categories.
+- **Domain Filter Test Tool**: Run live `/control/filtering/check_host` diagnostics with matched filter list names, exact rules, step-by-step evaluation trace, and one-click allowlist overrides.
+- **Exclusive Allowlist & Local DNS Rewrites CRUD**: Manage `@@||domain^` (and `$important`) allowlist rules and local DNS rewrites directly from the AdGuard Integration page with server-side search and pagination.
+- **Device-Enriched Blocked Log**: Server-side paginated and searchable Recently Blocked Queries joined with IPLoom devices (showing device icon, clickable name, IP, and sanitized category).
+- **Configurable Retention**: Raw DNS logs roll up into hourly per-device aggregates (`dns_device_hourly`) and prune after `retention_dns_days` (default **10 days**).
 
 > **Note:** IPLoom maps DNS clients using device **IP address**. Devices must be discovered by the Network Scanner first for their DNS stats to be attributed correctly. Unrecognised client IPs are still logged but appear as anonymous entries.
 
@@ -65,9 +65,24 @@ A JSON response with `num_dns_queries`, `num_blocked_filtering`, etc. confirms t
 
 ![Settings — AdGuard Home Configuration](../img/settings-adguard.png)
 
-4. Open **Integrations → AdGuard Home** to view live protection status, DNS summary stats, and trigger **Sync Now**.
+4. Open **Integrations → AdGuard Home** to view live protection status, DNS summary stats, **Test Domain Filtering**, **Exclusive Allowlist**, **Local DNS Rewrites**, and server-side paginated **Recently Blocked Queries**.
 
 ![AdGuard Home Integration Dashboard](../img/integrations-adguard.png)
+
+### Test Domain Filtering
+Enter any domain to query AdGuard Home's live `/control/filtering/check_host` engine. IPLoom resolves the matched filter list ID to its human-readable name, displays the exact matched rule, CNAME/IPs, and a step-by-step evaluation trace — plus a one-click **Add to Allowlist & Re-test** (or **Remove & Re-test**) action.
+
+![AdGuard Home — Test Domain Filtering with Evaluation Trace](../img/integrations-adguard-test.png)
+
+### Exclusive Allowlist & Local DNS Rewrites
+Manage `@@||domain^` (and `$important` override) allowlist entries with server-side search, pagination, and Add/Edit/Delete controls, alongside Local DNS Rewrites (`domain → IP/CNAME`) synced directly to AdGuard Home.
+
+![AdGuard Home — Exclusive Allowlist CRUD](../img/integrations-adguard-allowlist.png)
+
+### Recently Blocked Queries
+Server-side paginated and searchable blocked log across your full `dns_logs.duckdb` retention window. Client IPs are joined with IPLoom devices to display device icons, clickable names, IP addresses, sanitized categories, and one-click **Allow** actions.
+
+![AdGuard Home — Device-Enriched Recently Blocked Queries](../img/integrations-adguard-blocked.png)
 
 ---
 

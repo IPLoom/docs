@@ -34,7 +34,7 @@ The **Dashboard** (`/`) aggregates live LAN health into four top-level KPI cards
 | **Device Types** | Donut chart breaking down your inventory by classified device category. |
 | **DNS Security Pulse** | 24-hour timeline comparing Passed vs. Blocked DNS requests. |
 
-Use the **Scanner Active** badge and refresh button in the top-right corner to check worker state or trigger an immediate scan.
+Use the **WAN status pill** (showing live WAN RTT and 24-hour uptime, linking directly to **Analytics → Traffic**) and refresh button in the top-right corner to monitor uplink health or refresh all widgets.
 
 ![IPLoom Dashboard Overview](../img/dashboard.png)
 
@@ -71,7 +71,8 @@ Click any device in the inventory to open `/devices/{id}`, structured into three
 ### 1. Overview Tab
 Provides complete identity and live telemetry for the selected host:
 - **Device Identification**: Editable display name, hostname, classification type, brand logo, vendor (with on-demand OUI lookup), MAC address, IP address, and Static/Dynamic IP management.
-- **Quick Diagnostics (Ping & Wake-on-LAN)**: Run a live 3-packet ICMP **Ping** directly from the device header (displays average latency and packet loss inline) or send a **Wake (WoL)** UDP magic packet to wake offline wired devices.
+- **Quick Diagnostics (Ping, Wake-on-LAN & SNMPv2c Probe)**: Run a live 3-packet ICMP **Ping** directly from the device header, send a **Wake (WoL)** UDP magic packet, or open the **SNMP** modal to query `sysName`/`sysDescr`/`sysUpTime`, interface operational status, and switch Bridge MIB MAC-to-port tables.
+- **Watch Uptime Toggle**: Click **Watch** in the device header to subscribe the device to outbound `device_offline` alerts via [Alert Channels](settings.md#3-outbound-alert-channels).
 - **Availability & Uptime Fidelity**: Visual timeline showing online/offline periods, current streak, and average downtime.
 - **Open Ports & Deep Audit**: Lists discovered TCP ports and service banners; click **Deep Audit** to scan the top 1,000 common ports on demand.
 - **Traffic & DNS Counters**: 24-hour bandwidth sparklines and AdGuard query/block summaries when integrations are enabled.

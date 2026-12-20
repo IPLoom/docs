@@ -37,6 +37,11 @@ Configure AdGuard Home base URL, credentials, and DNS log sync interval. See [Ad
 
 ![Settings — AdGuard Home Configuration](../img/settings-adguard.png)
 
+### Pi-hole v6
+Configure Pi-hole v6 base URL, App Password, and sync interval to feed Deep DNS Analytics. See [Pi-hole v6](../integrations/pihole.md).
+
+![Settings — Pi-hole v6 Configuration](../img/settings-pihole.png)
+
 ### TP-Link Deco Mesh
 Configure the primary Deco gateway IP, admin password, and satellite polling interval. See [TP-Link Deco Mesh](../integrations/deco.md).
 
@@ -49,7 +54,20 @@ Configure your Tailscale API key (`tskey-api-...`), tailnet name, and sync inter
 
 ---
 
-## 3. Port Lookup & Classification Rules
+## 3. Outbound Alert Channels
+
+Configure proactive out-of-band alerting (`/settings` → **Alert Channels**) so critical network events reach you immediately:
+
+- **Supported Providers**: Generic **Webhook** (with optional `X-IPLoom-Secret` header), **Ntfy** (self-hosted or `ntfy.sh`), **Discord** Webhook, and **Telegram** Bot API.
+- **Subscribed Events**: New Untrusted Device, Critical Device Offline (per-device **Watch** toggle), Port Drift Detected, Data Quota Exceeded, WAN Outage / Recovery, Public IP Changed, DNS Anomaly, and Tailscale Key Expiring.
+- **Cooldown Deduplication**: Per-channel cooldown window (`cooldown_seconds`) prevents alert storms on flapping links.
+- **Test Delivery**: Send a live test alert to verify each channel directly from Settings.
+
+![Settings — Outbound Alert Channels](../img/settings-alerts.png)
+
+---
+
+## 4. Port Lookup & Classification Rules
 
 Manage built-in and custom device classification rules (`/settings?tab=lookup`). Rules match devices by hostname regex, MAC vendor regex, and open TCP ports to automatically assign icons and categories. See [Device Classification](../features/device-classification.md) for rule evaluation logic.
 

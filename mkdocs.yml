@@ -114,6 +114,7 @@ nav:
       - integrations/index.md
       - OpenWrt Router: integrations/openwrt.md
       - AdGuard Home: integrations/adguard.md
+      - Pi-hole v6: integrations/pihole.md
       - TP-Link Deco Mesh: integrations/deco.md
       - Tailscale VPN: integrations/tailscale.md
       - MQTT Broker: integrations/mqtt.md

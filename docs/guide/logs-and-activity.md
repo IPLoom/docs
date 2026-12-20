@@ -28,10 +28,12 @@ Chronological feed of every device `online` and `offline` transition (`/logs?tab
 ## 3. Background Tasks
 
 Execution audit log for all scheduled and manual background workers (`/logs?tab=tasks`):
-- Filter by **Task Type**: `Network Scan`, `AdGuard Sync`, `OpenWRT Sync`, `Deco Sync`, `Tailscale Sync`.
-- Inspect start/finish timestamps, execution duration, synced record counts, and single-line `WARNING` summaries when an external host is temporarily unreachable.
+- Filter by **Task Type**: `Network Scan`, `AdGuard Sync`, `Pi-hole Sync`, `OpenWRT Sync`, `Deco Sync`, `Tailscale Sync`, `Port Drift`.
+- Wrapped, fixed-width layout with zero horizontal overflow. Click any row to open the **Log Detail Modal** (wrapped by default with line-wrap toggle, pretty-printed Details JSON, full traceback, and **Copy JSON**).
 
 ![Logs — Background Tasks](../img/logs-tasks.png)
+
+![Logs — Task Event Detail Modal](../img/logs-task-modal.png)
 
 ---
 

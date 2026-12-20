@@ -81,5 +81,6 @@ Synced Tailscale nodes are stored in the database with the following attributes:
 
 Within the **Tailscale tab** of the Integrations view:
 - **Open Linked Device / Link to LAN Device**: Clicking a linked Tailscale node navigates directly to its LAN Device Details page (where its Tailscale IP, OS, version, and active status are shown in the right sidebar). Clicking an unlinked node opens a modal to link it to an existing LAN device.
+- **Key & Routes Column**: Surfaces **Exit Node** badges, enabled **Subnet Route** counts (hover for CIDR list), **Update Available** indicators, and **Key Expiry** dates (highlighted red when expiring within 7 days, with optional `tailscale_key_expiry` outbound alerts).
 - **Trust Node**: Toggle a VPN node's `is_trusted` flag. This helps distinguish authorized administrative clients from unknown or compromised remote devices.
 - **Delete Node**: Remove a Tailscale node from the inventory. Note that if the node is still active in your tailnet, the next sync cycle will rediscover it.

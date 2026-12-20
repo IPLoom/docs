@@ -140,3 +140,16 @@ To ensure that internet access is cut off instantly, IPLoom uses a "Triple-Tap" 
 -   **No Traffic Data**: Verify `nlbwmon` is running (`ps | grep nlbwmon`) and has gathered data (`ubus call nlbwmon dump`).
 -   **Blocked Devices Still Have Internet**: If a device remains connected after being blocked, it is likely that existing data streams were not killed. Ensure the `/usr/sbin/conntrack` permission is correctly added to `luci-base.json` and that the router has the `conntrack` binary available.
 -   **Missing Devices**: Ensure the device has been discovered by the IPLoom Network Scanner first. The OpenWRT integration ignores unknown devices to prevent database clutter.
+
+---
+
+## Router Health & Firewall Port Forwards
+
+On **Integrations → OpenWrt Router**, IPLoom queries `system.info`, `network.interface.wan.status`, and UCI `firewall` redirects (`GET /api/v1/integrations/openwrt/router-health`) to display:
+
+- **Router Load & Uptime**: 1m / 5m CPU load averages and router uptime.
+- **Router Memory**: Live RAM utilization and available memory.
+- **WAN Interface**: Active WAN IPv4 address, link state, interface name, and protocol.
+- **Active Firewall Port Forwards**: Lists enabled WAN-to-LAN redirect rules (rule name, protocol, external port, internal target IP:port) for security auditing.
+
+![OpenWrt — Router Health & Active Port Forwards](../img/integrations-openwrt-health.png)
