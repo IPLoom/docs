@@ -135,3 +135,13 @@ Tracks key engineering and operational decisions for IPLoom.
   - Replace `AutoAddPolicy()` with Trust-On-First-Use (TOFU) persisted in `/data/ssh_known_hosts`, prompting the user with the SHA-256 fingerprint on first connect and rejecting changed keys unless explicitly trusted.
   - Add `validate_integration_url()` SSRF guard, per-integration sync overlap locks (`409 Conflict`), post-onboarding Bearer auth on `GET /config/discover`, and explicit `Query(ge=1, le=...)` bounds on paginated endpoints.
 - **Consequences:** Safe DuckDB shutdown/restore/compaction under load, crash-resilient rollups, MITM visibility on web SSH sessions, and bounded API/integration surfaces.
+
+---
+
+## ADR-012: Dedicated SSH Workspace with Encrypted Credential Vault; Monochrome Primary Theme
+
+- **Date:** 2026-12-20
+- **Status:** Accepted
+- **Context:** SSH lived in a fixed-size modal (`TerminalModal.vue`) with password-only, per-session credentials. UI primary color was black/white but PrimeVue preset, focus rings and several icon accents still used blue/indigo.
+- **Decision:** (1) Replace the modal with `/ssh` (`SshWorkspace.vue` + `SshTerminal.vue`): candidate host list, multi-tab sessions, key drawer. (2) Add `ssh_keys` / `ssh_profiles` tables; secrets (passwords, private keys, passphrases) are Fernet-encrypted (`core/vault.py`, key derived from `secret_key`) and never returned by REST; the WebSocket accepts `profile_id`/`key_id` and decrypts server-side. Key + OpenSSH certificate auth via paramiko (`Ed25519/RSA/ECDSA`). Saving credentials is opt-in. (3) PrimeVue preset, Tailwind `primary`, CSS tokens and focus rings switched to slate/white; color remains only for semantic status and chart categories.
+- **Consequences:** Rotating `.secret_key` invalidates saved SSH secrets (must be re-entered). Device Details "SSH" deep-links to `/ssh?ip=&port=&name=`. TOFU host-key flow unchanged.

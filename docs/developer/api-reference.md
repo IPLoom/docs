@@ -122,8 +122,11 @@ A live, interactive Swagger UI is available at:
 - **System Logs**: `GET`/`DELETE` `/logs/` (Retrieve paginated/filtered system activity logs or clear log history)
 - **Task Events**: `GET /task-events/` (Poll chronological progress reports and status levels of running background workers)
 
-### SSH Terminal
-- **WebSocket Shell**: `/ssh/ws/{ip}` (`WebSocket`): Direct, interactive terminal proxy connection to remote machines.
+### SSH Workspace & Terminal
+- **WebSocket Shell**: `/ssh/ws/{ip}` (`WebSocket`): Interactive terminal proxy supporting password auth, PEM/OpenSSH private keys (+ optional passphrase and OpenSSH certificate), or server-side decrypted `profile_id` / `key_id`, with TOFU host-key verification.
+- **SSH Candidates**: `GET /ssh/candidates` (List devices with SSH port open or saved SSH profiles)
+- **SSH Keys Vault**: `GET` / `POST` `/ssh/keys`, `DELETE /ssh/keys/{key_id}` (Store Fernet-encrypted private keys & certificates; responses return metadata and SHA-256 fingerprints only — never raw secrets)
+- **Saved Host Profiles**: `GET` / `PUT` `/ssh/profiles`, `DELETE /ssh/profiles/{profile_id}` (Opt-in per-host saved username, auth type, key reference, or Fernet-encrypted password)
 
 ### Notifications
 - **List Notifications**: `GET /notifications` (Fetch recent notifications log with limit and read filters)

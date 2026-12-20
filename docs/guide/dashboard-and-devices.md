@@ -101,12 +101,17 @@ Centralizes per-device internet restrictions enforced through OpenWrt:
 
 ---
 
-## Integrated SSH Terminal
+## Dedicated SSH Workspace
 
-Any device with TCP port `22` open displays a **Terminal (`>_`)** icon inside the Open Ports card on the Overview tab. Clicking it opens an encrypted WebSocket SSH proxy (`/api/v1/ssh/ws/{ip}`) directly in the browser — no external SSH client required.
+IPLoom includes a dedicated **SSH** workspace (`/ssh` in the left sidebar) for managing interactive browser-based SSH sessions without an external client:
 
-- Enter your target host's **Username** and **Password** and click **Connect Session**.
-- Sessions run interactively in-browser and authenticate against the IPLoom backend via `verify_ws_token()`.
+- **SSH Candidates & Custom Hosts:** Automatically lists discovered devices with TCP port `22` / `ssh` open alongside any host with saved SSH credentials. You can also connect to any custom IP and port directly from the sidebar.
+- **Multi-Tab Sessions:** Open multiple concurrent terminal tabs (even to the same host), each with its own WebSocket connection, live status indicator, copy/clear/reconnect/disconnect controls, and `xterm.js` canvas.
+- **Device Details Deep-Link:** Any device with port `22` open displays a **Terminal (`>_`)** icon inside the Open Ports card on the Overview tab. Clicking it navigates directly to `/ssh` with that host selected and ready to connect.
+- **Authentication & Encrypted Vault:**
+  - Supports **Password** authentication and **SSH Key** authentication (PEM/OpenSSH Ed25519, RSA, or ECDSA private keys, optional passphrases, and optional OpenSSH `*-cert.pub` certificates).
+  - Manage reusable keys from the **SSH Keys** modal on `/ssh`, or opt in to **Save credentials (encrypted)** per host to pre-fill future tabs.
+  - All saved passwords, private keys, and passphrases are **Fernet-encrypted at rest** in DuckDB using a key derived from `/data/.secret_key` and are never returned to the browser.
 - **SSH Host-Key Verification (TOFU):** On first connection to a host, IPLoom displays its **SHA-256 host key fingerprint** and asks you to trust and save it to `/data/ssh_known_hosts`. If a previously trusted host presents a different key, IPLoom blocks the connection with a mismatch warning until you explicitly verify or replace the stored key.
 
-![Integrated Web SSH Terminal Modal](../img/ssh-terminal.png)
+![Dedicated Web SSH Workspace](../img/ssh-terminal.png)

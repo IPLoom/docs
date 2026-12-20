@@ -61,6 +61,9 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [x] **Migrate Pydantic v2 `ConfigDict` & `model_dump`**: Replaced deprecated class-based `Config` and `.dict()` in `core/config.py`, `models/internet_schedules.py`, `models/internet_quotas.py`, `models/classification.py`, and `routers/classification.py`.
 - [x] **Local dev script & compose cleanup**: Added `dev.sh` and removed obsolete `version: "3.9"` from `docker-compose.yml`.
 - [x] **Reconcile UI framework direction**: Standardized on PrimeVue 4 + Tailwind (`ui/package.json`, `architecture.md`, `AGENTS.md`).
+- [x] **Monochrome theme parity & UX pass** (ADR-012): PrimeVue preset/focus rings/indigo purge, `ErrorBanner` (Occupancy, Dashboard, Topology) + skeletons (Occupancy), aria-labels on icon buttons, Settings unsaved-changes modal, URL-synced Device filters, clickable Dashboard KPIs, keyboard nav in global search, `DeviceTable` badge decluttering, bulk device actions (Trust/Delete).
+- [x] **Dedicated SSH workspace** (`/ssh`): multi-tab terminals, SSH key + OpenSSH cert auth, encrypted saved credentials, Device Details deep-link, `test_ssh_workspace.py`.
+- [ ] **UX follow-ups**: error/retry banners on remaining views (DeviceList, DeviceDetails, Logs), centralize PrimeVue `:pt` overrides, split `DeviceDetails`/`Settings`/`Analytics` into tab components.
 
 ### Mobile Application (Flutter)
 - [ ] **Data Quota Parity**: Consumption progress bars and "Manual Unblock" override on mobile dashboard.
