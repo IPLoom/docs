@@ -127,6 +127,7 @@ A live, interactive Swagger UI is available at:
 - **SSH Candidates**: `GET /ssh/candidates` (List devices with SSH port open or saved SSH profiles)
 - **SSH Keys Vault**: `GET` / `POST` `/ssh/keys`, `DELETE /ssh/keys/{key_id}` (Store Fernet-encrypted private keys & certificates; responses return metadata and SHA-256 fingerprints only — never raw secrets)
 - **Saved Host Profiles**: `GET` / `PUT` `/ssh/profiles`, `DELETE /ssh/profiles/{profile_id}` (Opt-in per-host saved username, auth type, key reference, or Fernet-encrypted password)
+- **Session-Scoped SFTP**: `GET /ssh/sftp/{session_id}/list`, `GET /ssh/sftp/{session_id}/download`, `POST /ssh/sftp/{session_id}/upload`, `POST /ssh/sftp/{session_id}/mkdir`, `POST /ssh/sftp/{session_id}/rename`, `POST /ssh/sftp/{session_id}/chmod`, `DELETE /ssh/sftp/{session_id}` (Reuses the active authenticated SSH session; enforces user ownership and 64 KB streamed transfers)
 
 ### Notifications
 - **List Notifications**: `GET /notifications` (Fetch recent notifications log with limit and read filters)

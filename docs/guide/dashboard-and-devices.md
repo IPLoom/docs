@@ -106,7 +106,8 @@ Centralizes per-device internet restrictions enforced through OpenWrt:
 IPLoom includes a dedicated **SSH** workspace (`/ssh` in the left sidebar) for managing interactive browser-based SSH sessions without an external client:
 
 - **SSH Candidates & Custom Hosts:** Automatically lists discovered devices with TCP port `22` / `ssh` open alongside any host with saved SSH credentials. You can also connect to any custom IP and port directly from the sidebar.
-- **Multi-Tab Sessions:** Open multiple concurrent terminal tabs (even to the same host), each with its own WebSocket connection, live status indicator, copy/clear/reconnect/disconnect controls, and `xterm.js` canvas.
+- **Multi-Tab Sessions & WinSCP-Style SFTP Commander:** Open multiple concurrent terminal tabs, each with its own WebSocket connection, live status indicator, `xterm.js` canvas, and rearrangeable layout presets (**Side Split**, **WinSCP Bottom Terminal**, **Terminal Only**, **Files Only** — saved in `localStorage`).
+- **Dual-Pane File Transfer & Inline Editor:** Browse remote target files (breadcrumbs, Up/Home/Hidden/New Folder/Rename/Delete/Copy Path), browse a local PC folder via the browser File System Access API (with drag-and-drop fallback), stream uploads/downloads, and **double-click** (or click Edit) on any remote text file to open the built-in UTF-8 editor modal (`Ctrl+S` save, `Ctrl+F` find, word wrap, Tab indent).
 - **Device Details Deep-Link:** Any device with port `22` open displays a **Terminal (`>_`)** icon inside the Open Ports card on the Overview tab. Clicking it navigates directly to `/ssh` with that host selected and ready to connect.
 - **Authentication & Encrypted Vault:**
   - Supports **Password** authentication and **SSH Key** authentication (PEM/OpenSSH Ed25519, RSA, or ECDSA private keys, optional passphrases, and optional OpenSSH `*-cert.pub` certificates).
