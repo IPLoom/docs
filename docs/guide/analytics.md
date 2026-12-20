@@ -17,10 +17,18 @@ The default **Traffic** tab analyzes internet uplink health alongside network-wi
 
 ![Analytics — Traffic, Usage & WAN Health](../img/analytics-overview.png)
 
-### WAN & Gateway Health Monitor
-Continuous 60-second background TCP probe tracking external WAN reachability (`1.1.1.1:443` by default), local gateway RTT, 24-hour uptime percentage, `p95` latency, and public IPv4 address. Includes an on-demand **Probe Now** button and a 24-hour WAN vs. Gateway RTT line chart. Outages, recoveries, and public IP changes can fire alerts via [Outbound Alert Channels](settings.md#3-outbound-alert-channels).
+### WAN & Gateway Health Monitor & Speedtest
+Continuous 60-second background TCP probe tracking external WAN reachability (`1.1.1.1:443` by default), local gateway RTT, 24-hour uptime percentage, `p95` latency, and public IPv4 address. Includes an on-demand **Probe Now** button, a lightweight zero-binary **Run Speedtest** probe (download/upload Mbps, idle vs. loaded latency, and jitter via Cloudflare speed endpoints), and a 24-hour WAN vs. Gateway RTT line chart. Outages, recoveries, and public IP changes fire alerts via [Outbound Alert Channels](settings.md#3-outbound-alert-channels-scheduled-digest).
 
 ![WAN & Gateway Health Monitor](../img/analytics-wan-health.png)
+
+### Homelab Service & TLS Certificate Monitors
+Monitor local HTTP(S) web apps, TCP ports, and TLS certificate expiration dates right alongside WAN health (no external uptime tool required):
+- **HTTP/HTTPS**: Tracks reachability, expected HTTP status code, response latency, and TLS certificate days remaining.
+- **TCP / TLS**: Async socket connect probes and certificate expiry checks (`tls_cert_expiring` alert when `< 14` days remain).
+- **24-Hour Uptime & On-Demand Probe**: Displays 24h uptime %, latest latency, TLS days-remaining badge, and one-click **Probe**.
+
+![Homelab Service & TLS Certificate Monitors](../img/analytics-service-monitors.png)
 
 ---
 
@@ -47,6 +55,7 @@ Dedicated anomaly tabs with severity badges and one-click **Block / Allow** tria
 - **Beaconing**: Periodic `(device, root domain)` polling with low inter-arrival jitter (`CV <= 0.15`).
 - **DoH Bypass**: Clients querying known public encrypted-DNS resolvers (`dns.google`, `cloudflare-dns.com`, `doh.opendns.com`, etc.) to evade local filtering.
 - **Volume Spikes**: Devices whose last-hour query count exceeds `3x` their 7-day hourly baseline.
+- **Threat Feed**: Nightly refresh (plus on-demand **Refresh Feed** button) of Abuse.ch URLhaus threat domains cached in `dns_logs.duckdb`, joined against observed `dns_domains` to flag known malicious domains with one-click **Block**.
 
 ![DNS — Deep Threat & Behavior Analysis](../img/analytics-dns-anomalies.png)
 
@@ -59,7 +68,7 @@ Collapses noisy subdomains (e.g. dozens of `*.netflix.com` or CDN hosts) under t
 
 ## 3. Security Center
 
-The **Security** tab (`/analytics?tab=security`) pairs a 4-card KPI overview strip with four clickable audit panels:
+The **Security** tab (`/analytics?tab=security`) leads with a live **Network Health Score** card (`0–100`, `A`–`D` grade, with clickable remediation pills powered by `GET /api/v1/analytics/security/score`), followed by a 4-card KPI overview strip and four clickable audit panels:
 
 | Audit Panel | What It Tracks | Recommended Action |
 | :--- | :--- | :--- |

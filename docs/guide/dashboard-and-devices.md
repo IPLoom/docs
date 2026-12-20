@@ -51,6 +51,7 @@ The **Devices** page (`/devices`) is your complete hardware ledger.
 - **Column Sorting**: Sort by Device Name, Network Info, Activity, Open Ports, Type, or Last Seen.
 
 ### Toolbar Actions
+- **Groups**: Manage household/logical device groups and shared data quotas (`GroupsManagerModal`).
 - **Find New (Radar Discovery)**: Opens the live streaming subnet scanner (`/api/v1/discovery/scan/stream`) to sweep a subnet and selectively onboard newly discovered hosts without cluttering your database.
 - **Scan Network**: Triggers a full background discovery and enrichment cycle.
 - **Export / Import JSON**: Back up or migrate your device metadata, display names, and trust flags as JSON.
@@ -68,6 +69,7 @@ Navigate to `/devices/lifecycle` (or click the **New / Stale** pill in the Top B
 - **KPI Strip**: New arrivals (24h / 7d), Stale devices (`≥ N` days offline), Randomized MAC count (locally-administered MACs common on guest phones), and Average Fleet Age with trust percentage.
 - **Fleet Facts & Age Distribution**: Highlights your oldest Network Veteran, Latest Arrival, Longest Ghost, Top Stale Sources, and a visual age distribution (`< 24h`, `1–7d`, `7–30d`, `30–90d`, `90d+`).
 - **Actionable Tabs**: Bulk-select and remove stale offline devices (with confirmation modal) or trust/inspect/remove newly discovered devices from the last 7 days. Configure the offline threshold (`stale_device_days`, default `20`, `0` = off) in **Settings → General → Device Lifecycle**.
+- **Smart Randomized-MAC Merge Suggestions**: Automatically detects likely duplicate device pairs caused by rotated Private Wi-Fi MAC addresses (same normalized hostname / device type / vendor) and offers one-click **Merge** to consolidate history.
 
 ![Device Lifecycle — Fleet Facts, Age Distribution & Stale Cleanup](../img/device-lifecycle.png)
 
@@ -79,8 +81,9 @@ Click any device in the inventory to open `/devices/{id}`, structured into three
 
 ### 1. Overview Tab
 Provides complete identity and live telemetry for the selected host:
-- **Device Identification**: Editable display name, hostname, classification type, brand logo, vendor (with on-demand OUI lookup), MAC address, IP address, and Static/Dynamic IP management.
-- **Quick Diagnostics (Live Ping, Wake-on-LAN & SNMPv2c Probe)**: Click **Ping** to open the **Live Ping** modal (continuous 1s ICMP monitor with real-time latency area chart, Sent/Recv, Loss %, Min/Avg/Max/Jitter stats, and scrollable reply log), send a **Wake (WoL)** UDP magic packet, or open the **SNMP** modal to query `sysName`/`sysDescr`/`sysUpTime`, interface operational status, and switch Bridge MIB MAC-to-port tables.
+- **Device Identification**: Editable display name, hostname, classification type, brand logo, vendor (with on-demand OUI lookup), MAC address, IP address, Static/Dynamic IP management, plus custom **Notes**, **Tags**, and **Group / Household Owner** assignment (supporting shared group schedules and shared data quotas via `/api/v1/groups/*`).
+- **Quick Diagnostics (Live Ping, Wake-on-LAN, SNMPv2c, Ports / DNS)**: Click **Ping** to open the **Live Ping** modal (continuous 1s ICMP monitor with real-time latency area chart, Sent/Recv, Loss %, Min/Avg/Max/Jitter stats, and scrollable reply log), send a **Wake (WoL)** UDP magic packet (or schedule recurring WoL jobs via `/api/v1/tools/wol-schedules`), click **Ports / DNS** for quick TCP port checks (`/api/v1/tools/port-check`) and local-vs-upstream DNS diffs (`/api/v1/tools/dns-lookup`), or open **SNMP** to query `sysName`/`sysDescr`/`sysUpTime`, interface operational status, and switch Bridge MIB MAC-to-port tables.
+- **Host Telemetry (SSH)**: On the Overview sidebar, click **Poll SSH** inside the **Host Telemetry (SSH)** card to collect live CPU load, memory %, root disk %, uptime, and running Docker containers (`POST /api/v1/ssh/telemetry/{device_id}`) using saved SSH credentials (validates host keys against `/data/ssh_known_hosts` — trust the host once in `/ssh`).
 - **Watch Uptime Toggle**: Click **Watch** in the device header to subscribe the device to outbound `device_offline` alerts via [Alert Channels](settings.md#3-outbound-alert-channels).
 - **Availability & Uptime Fidelity**: Visual timeline showing online/offline periods, current streak, and average downtime.
 - **Open Ports & Deep Audit**: Lists discovered TCP ports and service banners; click **Deep Audit** to scan the top 1,000 common ports on demand.

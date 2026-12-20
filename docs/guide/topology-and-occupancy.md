@@ -47,6 +47,7 @@ The **IP Occupancy** page (`/occupancy`) visualizes every host address in your c
 
 ### Practical Workflows
 - **Static IP Planning**: Filter by **Available** to immediately spot contiguous free IP ranges before assigning static addresses to servers, cameras, or smart home hubs.
+- **IPAM Conflict Detection**: Automatically flags an alert banner whenever multiple distinct MAC addresses are observed sharing the same IP address (`/api/v1/devices/ipam`).
 - **Subnet Auditing**: Filter by **Online** or **Offline** to verify which IP blocks are densely populated or identify ghost/retired leases.
 - **Quick Navigation**: Click any occupied IP tile to inspect the assigned device's hostname, MAC, and jump straight to its **Device Details** page.
 

@@ -138,6 +138,13 @@ High-volume AdGuard Home DNS query logs are stored in a dedicated DuckDB databas
 - `dns_domains`: Normalized domain dictionary (`id`, `domain`); orphan domains are pruned automatically when no longer referenced by `dns_logs`.
 - `dns_logs`: Per-query records linked to `device_id`, `domain_id`, query type, blocked status, and timestamp.
 - `dns_device_hourly`: Hourly per-device DNS aggregates (`device_id`, `hour`, `total_queries`, `blocked_queries`, `avg_response_ms`) rolled up before raw `dns_logs` are pruned.
+- `dns_threat_domains`: Cached Abuse.ch URLhaus malicious domain list refreshed nightly and joined against `dns_domains` for threat-feed alerts.
+
+### Additional Operational Tables (`final_scanner.duckdb`)
+- `device_groups`, `group_block_schedules`, `group_quotas`: Household/logical device groups with shared access schedules and shared data caps (linked via `devices.group_id`, alongside `devices.notes` and `devices.tags`).
+- `service_monitors` & `service_monitor_history`: Homelab HTTP(S)/TCP/TLS uptime & certificate expiry monitor definitions and probe history.
+- `wan_speedtests`: Manual and scheduled WAN throughput (`down_mbps`, `up_mbps`), idle/loaded latency, and jitter samples.
+- `wol_schedules`: Recurring Wake-on-LAN jobs evaluated by the background scheduler.
 
 ## Data Retention, Rollups & Compaction
 
@@ -150,7 +157,7 @@ All retention windows are stored in the `config` table and configurable under **
 | :--- | :---: | :--- |
 | `retention_scans_days` | `30` days | `scans`, `scan_results` (skips active `running`/`queued` scans) |
 | `retention_status_history_days` | `90` days | `device_status_history`, `device_upstream_history` |
-| `retention_history_days` | `30` days | `device_traffic_history`, `wifi_signal_history`, and their hourly rollups |
+| `retention_history_days` | `30` days | `device_traffic_history`, `wifi_signal_history`, their hourly rollups, `service_monitor_history`, and `wan_speedtests` |
 | `retention_dns_days` | `10` days | `dns_logs`, orphan `dns_domains`, and expired `dns_device_hourly` |
 | `retention_notifications_days` | `30` days | `notifications` |
 
@@ -170,7 +177,7 @@ Before raw high-frequency telemetry is deleted, IPLoom aggregates it into hourly
   - Respects `DUCKDB_THREADS=1`, drains background notification writes before swapping, skips compaction if scans are active, and requires sufficient free disk space (`507 Insufficient Storage` if free space is too low).
 
 ### Manual Maintenance (UI & API)
-Trigger on-demand pruning, compaction, and backup/restore from [Settings → Storage & Data](../guide/settings.md#5-storage-data-retention-backup), or programmatically via the `/api/v1/system/*` endpoints documented in [API Reference — System Backup, Restore & Maintenance](api-reference.md#system-backup-restore-maintenance-constants).
+Trigger on-demand pruning, compaction, and backup/restore from [Settings → Storage & Data](../guide/settings.md#6-storage-data-retention-off-site-backup), or programmatically via the `/api/v1/system/*` endpoints documented in [API Reference — System Backup, Restore & Maintenance](api-reference.md#system-backup-restore-maintenance-constants).
 
 ![Storage & Data Maintenance Panel](../img/settings-storage.png)
 

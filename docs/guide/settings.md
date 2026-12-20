@@ -56,16 +56,19 @@ Configure your Tailscale API key (`tskey-api-...`), tailnet name, and sync inter
 
 ---
 
-## 3. Outbound Alert Channels
+## 3. Outbound Alert Channels & Scheduled Digest
 
-Configure proactive out-of-band alerting (`/settings` → **Alert Channels**) so critical network events reach you immediately:
+Configure proactive out-of-band alerting (`/settings?tab=alerts`) so critical network events and scheduled summaries reach you immediately:
 
-- **Supported Providers**: Generic **Webhook** (with optional `X-IPLoom-Secret` header), **Ntfy** (self-hosted or `ntfy.sh`), **Discord** Webhook, and **Telegram** Bot API.
-- **Subscribed Events**: New Untrusted Device, Critical Device Offline (per-device **Watch** toggle), Port Drift Detected, Data Quota Exceeded, WAN Outage / Recovery, Public IP Changed, DNS Anomaly, and Tailscale Key Expiring.
+- **Supported Providers**:
+  - **Generic Webhook** — structured JSON `POST` (ready for **Alberto Home Butler**, Home Assistant, or custom receivers) with optional **Signing Secret** (sends both `X-IPLoom-Secret` and HMAC-SHA256 `X-IPLoom-Signature: sha256=<hex>`), **Custom Headers** (e.g. `Authorization: Bearer ...`), and automatic transient retry on `5xx`/network errors.
+  - **Discord** Webhook (formatted embeds).
+  - **Telegram** Bot API (`bot_token` + `chat_id`).
+- **Subscribed Events**: New Untrusted Device (`new_device`), Watched Device Offline / Back Online (`device_offline` / `device_recovered`), Port Drift Detected (`port_drift`), Data Quota Exceeded (`quota_exceeded`), WAN Outage / Recovery (`wan_down` / `wan_recovered`), Public IP Changed (`wan_ip_changed`), High-Severity DNS Anomaly (`dns_anomaly`), Tailscale Key Expiring (`tailscale_key_expiry`), Homelab Service Down / Recovered / TLS Cert Expiring (`service_down` / `service_recovered` / `tls_cert_expiring`), and Network Digest Report (`network_digest`).
+- **Scheduled Network Digest**: Push a daily or weekly summary (devices online/new/stale, WAN uptime & latency, DNS queries/block %, top traffic consumers, port drift) with both human-readable text and structured `details` JSON to any channel subscribed to `network_digest`. Includes an on-demand **Send Now** trigger.
 - **Cooldown Deduplication**: Per-channel cooldown window (`cooldown_seconds`) prevents alert storms on flapping links.
-- **Test Delivery**: Send a live test alert to verify each channel directly from Settings.
 
-![Settings — Outbound Alert Channels](../img/settings-alerts.png)
+![Settings — Outbound Alert Channels & Network Digest](../img/settings-alerts.png)
 
 ---
 
@@ -81,7 +84,7 @@ Click **Add Rule** (or the pencil icon on any rule) to open the interactive rule
 
 ---
 
-## 4. Custom Assets (Brands & Device Icons)
+## 5. Custom Assets (Brands & Device Icons)
 
 Personalize device visuals (`/settings?tab=assets`) by uploading custom brand logos or device category icons:
 - Filter by **All**, **Brand Logos**, or **Device Icons**, and search by asset name.
@@ -95,14 +98,15 @@ Click **Upload Asset** to drag-and-drop or browse for a new logo/icon:
 
 ---
 
-## 5. Storage, Data Retention & Backup
+## 6. Storage, Data Retention & Off-Site Backup
 
-Keep DuckDB storage bounded on Raspberry Pi and SD-card deployments (`/settings?tab=storage`):
+Keep DuckDB storage bounded and protected against SD-card failure (`/settings?tab=storage`):
 - **Live Storage Metrics**: Inspect current disk usage for `final_scanner.duckdb`, `dns_logs.duckdb`, and available host disk space.
 - **Data Retention Windows**: Customize retention days for scans, status history, traffic/Wi-Fi telemetry, DNS logs, and notifications (`0` disables pruning).
 - **On-Demand Prune & Compact**: Run batched retention rollups/pruning or trigger `COPY FROM DATABASE` compaction to physically shrink `.duckdb` files on disk.
-- **Backup & Restore**: Download a full DuckDB backup snapshot or upload a backup file to restore.
+- **Nightly Off-Site Backup**: Ship a checkpointed DuckDB snapshot (`iploom-YYYY-MM-DD.duckdb`) nightly after compaction to **Google Drive** (OAuth2 with least-privilege `drive.file` scope), **SFTP** (verified against `/data/ssh_known_hosts` — trust the server once in `/ssh`), or **WebDAV**, with Fernet-encrypted credentials, automatic rotation (`keep_last`), and an on-demand **Back Up Now** button.
+- **Local Backup & Restore**: Download a full DuckDB backup snapshot or upload a backup file to restore.
 
 For retention config keys, hourly rollups, and the nightly 00:00 maintenance pipeline, see [Database Schema — Data Retention, Rollups & Compaction](../developer/database-schema.md#data-retention-rollups-compaction).
 
-![Settings — Storage & Data Maintenance](../img/settings-storage.png)
+![Settings — Storage, Data Maintenance & Off-Site Backup](../img/settings-storage.png)

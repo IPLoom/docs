@@ -32,9 +32,11 @@ A live, interactive Swagger UI is available at:
 ### Devices
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/devices/` | List discovered devices (paginated, filterable, sortable; `global_stats` includes `stale_count` and `stale_days`). |
+| `GET` | `/devices/` | List discovered devices (paginated, filterable by `status`, `device_type`, `tag`, `group_id`, `search`; `global_stats` includes `stale_count` and `stale_days`). |
 | `GET` | `/devices/lifecycle` | Return new (7d / 24h) and stale (`offline >= stale_device_days`) devices plus fleet age distribution, randomized MAC counts, and highlights. |
-| `GET` | `/devices/{id}` | Get detailed metadata for a specific device, including ports, traffic history, and linked `vpn_nodes`. |
+| `GET` | `/devices/merge-suggestions` | Detect likely duplicate device pairs caused by rotated/randomized MAC addresses. |
+| `GET` | `/devices/ipam` | Return IPAM overlay: static/reserved IPs, IP conflicts (multiple MACs on one IP), and DHCP pool hints. |
+| `GET` | `/devices/{id}` | Get detailed metadata for a specific device, including notes, tags, group, ports, traffic history, and linked `vpn_nodes`. |
 | `PATCH` | `/devices/{id}` | Partially update device settings (display name, trust status, type, etc.). |
 | `PUT` | `/devices/{id}` | Update device fields. |
 | `POST` | `/devices/{id}/merge` | Merge a duplicate `source_id` device into `{id}` (re-points history, ports, quotas, schedules, `vpn_nodes`, and DNS logs, then deletes source). |
@@ -162,12 +164,28 @@ A live, interactive Swagger UI is available at:
 | :--- | :--- | :--- |
 | `GET` | `/system/backup` | Download a DuckDB database backup file. |
 | `POST` | `/system/restore` | Upload and restore a DuckDB database backup file (streamed to temp file with 512 MB cap and read-only DuckDB validation before atomic swap). |
+| `GET` / `PUT` | `/system/offsite-backup` | Read or configure nightly off-site backup target (Google Drive OAuth2, SFTP, or WebDAV; secrets Fernet-encrypted and masked). |
+| `POST` | `/system/offsite-backup/run` | Trigger an immediate off-site DuckDB snapshot upload. |
 | `GET` | `/system/storage` | Return current main DB, DNS DB, and free disk sizes in bytes. |
 | `POST` | `/system/prune` | Trigger background hourly rollups, batched retention pruning, and WAL checkpoints (`202 Accepted`, `409` if maintenance is already running). |
 | `GET` | `/system/prune/status` | Poll progress and deleted row counts of the background prune job. |
 | `POST` | `/system/compact` | Trigger background DuckDB compaction via `COPY FROM DATABASE` + atomic swap to reclaim disk space (`202 Accepted`, `409` if busy, `507` if disk space is too low). |
 | `GET` | `/system/compact/status` | Poll progress and reclaimed bytes of the background compaction job. |
 | `GET` | `/system/constants` | Return device types, icon mappings, and brand/device asset registries. |
+
+### Groups, Service Monitors, Diagnostics, Alerts & Telemetry
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` / `POST` / `PUT` / `DELETE` | `/groups/`, `/groups/{id}` | Manage device groups / household owners, assign devices (`/groups/{id}/devices`), group schedules (`/groups/{id}/schedules`), and shared quotas (`/groups/{id}/quota`). |
+| `GET` / `POST` / `PUT` / `DELETE` | `/monitors/`, `/monitors/{id}` | Manage HTTP(S), TCP, and TLS certificate uptime monitors; trigger on-demand check via `POST /monitors/{id}/probe`. |
+| `POST` / `GET` | `/wan/speedtest`, `/wan/speedtests` | Run lightweight `httpx` WAN speedtest (download/upload Mbps, idle/loaded latency, jitter) and list history. |
+| `POST` | `/tools/dns-lookup` | Compare local vs. upstream (`1.1.1.1`) DNS resolution to detect blocks or rewrites. |
+| `POST` | `/tools/port-check` | Fast async TCP connect check for up to 10 ports on a target IP. |
+| `GET` / `POST` / `DELETE` | `/tools/wol-schedules` | Manage recurring scheduled Wake-on-LAN jobs. |
+| `GET` | `/analytics/security/score` | Compute 0–100 Network Health Score (`A`–`D` grade) with weighted remediation deductions. |
+| `POST` | `/analytics/dns/threat-feed/refresh` | Refresh cached Abuse.ch URLhaus threat domains in `dns_logs.duckdb`. |
+| `GET` / `PUT` / `POST` | `/alerts/digest`, `/alerts/digest/send` | Configure and trigger Daily/Weekly Network Digest reports to Webhook, Discord, or Telegram channels. |
+| `POST` | `/ssh/telemetry/{device_id}` | Collect read-only Linux/RPi/NAS host telemetry (CPU load, RAM, disk, uptime, Docker containers) via saved SSH profile. |
 
 ## Authentication
 
