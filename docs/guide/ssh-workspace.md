@@ -1,0 +1,85 @@
+# SSH Workspace & SFTP Commander
+
+The **SSH** workspace (`/ssh` in the left sidebar) is a full browser-based SSH client, dual-pane SFTP file manager, and inline text editor — no external terminal or WinSCP client required.
+
+![SSH Workspace — Host Candidates & Multi-Tab Connect](../img/ssh-terminal.png)
+
+---
+
+## 1. Hosts Sidebar & Multi-Tab Sessions
+
+- **Auto-Discovered SSH Candidates:** Automatically lists every discovered device with TCP port `22` (`ssh`) open, alongside any host with saved SSH credentials (even on custom ports).
+- **Custom Host Quick-Connect:** Enter any IP address and custom port at the top of the Hosts panel to open a tab immediately.
+- **Hide / Show Hosts:** Click **Hide Hosts** in the header to reclaim horizontal space when working in Side Split or WinSCP layout; the terminal automatically refits via `ResizeObserver`.
+- **Device Details Deep-Link:** Clicking the **Terminal (`>_`)** icon on any device's Open Ports card navigates directly to `/ssh` with that host pre-selected in a new tab.
+- **Multi-Tab Concurrency:** Open multiple independent tabs (even multiple sessions to the same host), each with its own live status dot (`Connected`, `Connecting`, `Disconnected`), copy screen text, clear, font zoom (`A-` / `A+`), reconnect, and disconnect controls.
+
+---
+
+## 2. Authentication, SSH Keys Vault & Security
+
+### Password & SSH Key / Certificate Auth
+- **Password:** Standard username + password authentication.
+- **SSH Key:** Supports **Ed25519**, **RSA**, and **ECDSA** PEM/OpenSSH private keys, optional passphrases, and optional **OpenSSH `*-cert.pub` certificates**.
+- **SSH Keys Vault:** Click **SSH Keys** in the header to store reusable keys (paste or load from file). Keys are listed by name, type, and SHA-256 fingerprint — raw private keys and passphrases are never returned to the browser.
+
+![SSH Keys Encrypted Vault Modal](../img/ssh-keys-modal.png)
+
+### Opt-In Encrypted Credential Saving
+- Enable **Save credentials (encrypted)** before connecting to save the host's username and password (or key reference) for future sessions.
+- Saved credentials pre-fill the tab connect form so reconnecting is one click. Hover any saved host in the left sidebar and click the trash icon to forget its saved credentials.
+- **Encryption at Rest:** Passwords, private keys, and passphrases are **Fernet-encrypted** in DuckDB (`ssh_keys` and `ssh_profiles` tables) using a key derived from `/data/.secret_key` and decrypted server-side only when opening a session.
+
+> [!NOTE]
+> Rotating or deleting `/data/.secret_key` invalidates previously encrypted SSH credentials; simply re-enter them in `/ssh`.
+
+### Host-Key Verification (TOFU) & Keepalive
+- **Trust-On-First-Use (TOFU):** On first connection to a host, IPLoom displays the server's **SHA-256 host key fingerprint** and saves it to `/data/ssh_known_hosts` only after you click **Trust & Connect**. If a previously trusted host's key changes, IPLoom blocks the connection with a MITM mismatch warning until explicitly approved.
+- **Session Keepalive & Live PTY Resize:** Each session sends 30-second SSH transport keepalives (preventing silent drops behind NAT/proxies) and syncs terminal dimensions (`cols × rows`) to the remote PTY whenever you resize panes or switch layouts.
+
+---
+
+## 3. WinSCP-Style Layout Presets & Resizable Splitters
+
+Once connected, use the layout switcher in the session toolbar to rearrange the workspace without disconnecting or losing terminal state (saved in `localStorage`):
+
+| Preset | Arrangement | Best For |
+|---|---|---|
+| **Side Split** *(Default)* | **Left:** Terminal · **Right (stacked):** Target Remote Files (top) + Local Files (bottom) | Running commands alongside file transfers |
+| **WinSCP Split** | **Top (dual pane):** Local Files (left) + Target Remote Files (right) · **Bottom:** Full-width Terminal | Heavy dual-pane file browsing + quick shell |
+| **Terminal Only** | Full-width `xterm.js` terminal | Pure CLI administration |
+| **Files Only** | Full-width dual-pane Local + Target file commander (terminal stays alive in background) | Dedicated SFTP file management |
+
+- **Drag-to-Resize Splitters:** Drag the divider between Terminal and Files (or between Target and Local) to customize pane ratios (`20%–80%`, persisted in `localStorage`). Double-click any splitter to reset to `50/50`.
+
+![Connected SSH Session — Side Split with Target SFTP and Local Files](../img/ssh-workspace-connected.png)
+
+---
+
+## 4. Dual-Pane SFTP File Manager
+
+SFTP reuses the active authenticated SSH session (no second login, strict per-user session ownership, 64 KB streamed transfers for Raspberry Pi memory efficiency):
+
+### Target (Remote) Pane
+- **Navigation:** Clickable breadcrumb trail, **Jump-to-Path** edit button (type/paste `/etc/nginx` + Enter), **Up (`..`)**, **Home (`~`)**, **Show/Hide Dotfiles**, and **Refresh**.
+- **Filter & Sort:** Live filename filter bar and click-to-sort by **Name** or **Size**. Symlinks are marked with a link badge.
+- **File Operations:**
+  - **Upload (`↑`)** via file picker, drag-and-drop onto the Target pane, or one-click send from the Local pane (100 MB cap).
+  - **Download (`↓`)** to browser downloads — or directly into your open Local PC folder when using the File System Access API.
+  - **New File**, **New Folder**, **Rename**, **Permissions (`chmod`)** with `644`/`755`/`600` quick presets, **Copy Path**, and **Delete** (guarded by confirmation modal; protects non-empty directories).
+
+### Local (Client PC) Pane
+- On Chromium browsers (`localhost` or HTTPS), click **Open Local Folder** (File System Access API) to browse a folder on your PC, upload files directly to the Target pane, and save downloaded Target files directly into that local folder.
+- On browsers/origins without File System Access API support, the Local pane falls back cleanly to a **Drag-and-Drop + Pick Files** upload zone.
+
+---
+
+## 5. Inline Syntax-Highlighted File Editor
+
+Double-click any remote text file (or click its **Edit** icon) — or create one with **New File** — to open the built-in modal editor:
+
+- **Syntax Highlighting:** Automatic zero-dependency highlighting for `.json`, `.yaml`/`.yml`, `.sh`, `.py`, `.conf`/`.ini`/`.env`, `.js`/`.ts`, `.sql`, `.css`, and `Dockerfile` (toggleable to plain text; auto-disabled above 120 KB for smoothness).
+- **Line Numbers & Navigation:** Synced line-number gutter, **Find (`Ctrl+F`)** with match count, **Go to Line**, **Word Wrap** toggle, **Tab** indentation, and **`Ctrl+S`** to save directly back over SFTP.
+- **Safety Guards:** Detects binary files (NUL-byte probe) and enforces a 2 MB text-edit cap (pointing to Download instead), plus an inline unsaved-changes discard warning if you close while dirty.
+
+![Inline Syntax-Highlighted Remote File Editor](../img/ssh-file-editor.png)

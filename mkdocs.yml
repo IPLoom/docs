@@ -103,6 +103,7 @@ nav:
       - Topology & IP Occupancy: guide/topology-and-occupancy.md
       - Analytics & Security: guide/analytics.md
       - Logs & Activity: guide/logs-and-activity.md
+      - SSH Workspace & SFTP: guide/ssh-workspace.md
       - Settings & Maintenance: guide/settings.md
   - Core Features:
       - Scanning Engine: features/scanning-engine.md
