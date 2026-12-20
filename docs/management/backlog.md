@@ -72,14 +72,18 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [ ] **Dynamic Integration Status**: Sync AdGuard, OpenWrt, and MQTT status badges with live backend state.
 
 ### Future Enhancements
-- [ ] **Dynamic DNS (DDNS) Status**: Monitor and update public-facing IP status for remote access.
 - [ ] **Theme Engine**: User-selectable accent themes (Indigo, Emerald, Rose).
-- [ ] **Enrich MQTT Home Assistant Sensors**: Publish `deco_node`, Wi-Fi band, RSSI, OpenWrt speed rates, quota limits, and active block schedules alongside `online`/`offline` status.
 
 ---
 
 ## Completed (Verified in Codebase)
 
+- [x] **Wave 0 — Core Runtime, Correctness & Data-Integrity Hardening**: Offloaded sync DuckDB queries in `scheduler.py` / `internet_schedules.py` / `internet_quotas.py`, targeted-drift 60s policy convergence, timezone-aware schedule evaluation (`zoneinfo`), N+1 upsert fix in `devices.py`, port-drift diff events in `scans.py`, rollup parity in `analytics.py`, parallel `integrations.js` status boot + Tailscale verified fix, removed hardcoded personal hostnames in `openwrt.py`.
+- [x] **Wave 1 — Deep DNS Analysis & AdGuard Ingestion Upgrade** (`test_dns_deep_analytics.py`): AdGuard `older_than` pagination, `dns_logs.duckdb` schema expansion (`first_seen`, `etld1`, `subdomain_depth`, `domain_len`, `rcode`, `cached`, `upstream`, `client_proto`, `filter_rule`, hourly `nxdomain_queries`/`cached_queries`), stdlib `dns_analysis.py`, `/api/v1/analytics/dns/{health,new-domains,root-domains,anomalies}` endpoints, and `DnsHealthPanel`/`DnsAnomaliesPanel`/`DnsRootDomainsTable` UI panels in `Analytics.vue`.
+- [x] **Wave 2 — Outbound Alerting & Drift Detection** (`test_waves_2_to_5.py`): `alert_channels` table, `services/alerting.py` (Webhook, Ntfy, Discord, Telegram + per-rule cooldowns + SSRF checks), `/api/v1/alerts/*`, wired into port-drift/quota/WAN/Tailscale events, and `AlertsTab.vue` in `Settings.vue`.
+- [x] **Wave 3 — WAN & Gateway Health Monitor** (`test_waves_2_to_5.py`): `wan_health_history` table, async `wan_monitor.py` (TCP gateway+WAN probe, public IPv4 change & outage alerts), `/api/v1/wan/*`, and `WanHealthPanel.vue` in `Analytics.vue`.
+- [x] **Wave 4 — Integration Depth** (`test_waves_2_to_5.py`): OpenWrt `/router-health` (CPU/RAM/uptime, WAN status, firewall port forwards), AdGuard `/rewrites` CRUD, Tailscale key expiry / routes / exit-node / update metadata, and MQTT `publish_device_telemetry` Home Assistant Discovery sensors.
+- [x] **Wave 5 — Provider Abstractions & New Integrations** (`test_waves_2_to_5.py`): `BaseDNSProvider` & `BaseRouterProvider` ABCs, Pi-hole v6 client/router (`PiholeTab.vue`), and pure-stdlib SNMPv2c scanner (`POST /api/v1/tools/snmp-probe`).
 - [x] **OpenWrt Block/Unblock & Policy Engine** (`policy.py`, OpenWrt firewall rules + conntrack flush, Admin Override)
 - [x] **New Device Alert** (WebSocket push + TopBar badge + `new_only` filter)
 - [x] **Security Center** (`Analytics.vue` Security tab + `/analytics/security/{untrusted,blocked,new-devices,risky-ports}`)
