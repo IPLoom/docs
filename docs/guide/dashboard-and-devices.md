@@ -71,13 +71,15 @@ Click any device in the inventory to open `/devices/{id}`, structured into three
 ### 1. Overview Tab
 Provides complete identity and live telemetry for the selected host:
 - **Device Identification**: Editable display name, hostname, classification type, brand logo, vendor (with on-demand OUI lookup), MAC address, IP address, and Static/Dynamic IP management.
-- **Quick Diagnostics (Ping, Wake-on-LAN & SNMPv2c Probe)**: Run a live 3-packet ICMP **Ping** directly from the device header, send a **Wake (WoL)** UDP magic packet, or open the **SNMP** modal to query `sysName`/`sysDescr`/`sysUpTime`, interface operational status, and switch Bridge MIB MAC-to-port tables.
+- **Quick Diagnostics (Live Ping, Wake-on-LAN & SNMPv2c Probe)**: Click **Ping** to open the **Live Ping** modal (continuous 1s ICMP monitor with real-time latency area chart, Sent/Recv, Loss %, Min/Avg/Max/Jitter stats, and scrollable reply log), send a **Wake (WoL)** UDP magic packet, or open the **SNMP** modal to query `sysName`/`sysDescr`/`sysUpTime`, interface operational status, and switch Bridge MIB MAC-to-port tables.
 - **Watch Uptime Toggle**: Click **Watch** in the device header to subscribe the device to outbound `device_offline` alerts via [Alert Channels](settings.md#3-outbound-alert-channels).
 - **Availability & Uptime Fidelity**: Visual timeline showing online/offline periods, current streak, and average downtime.
 - **Open Ports & Deep Audit**: Lists discovered TCP ports and service banners; click **Deep Audit** to scan the top 1,000 common ports on demand.
 - **Traffic & DNS Counters**: 24-hour bandwidth sparklines and AdGuard query/block summaries when integrations are enabled.
 
 ![Device Details — Overview Tab](../img/device-details.png)
+
+![Live Ping Modal — Real-Time Latency Chart & ICMP Log](../img/device-ping-modal.png)
 
 ### 2. Network & Security Tab
 Focuses on deeper network telemetry and security posture:
