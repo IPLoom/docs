@@ -65,6 +65,11 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [x] **Dedicated SSH workspace** (`/ssh`): multi-tab terminals, SSH key + OpenSSH cert auth, encrypted saved credentials, Device Details deep-link, `test_ssh_workspace.py`, recursive confirmed folder upload, and per-host remote (`localStorage`) + local (`IndexedDB`) folder persistence.
 - [x] **Device Lifecycle & Stale Cleanup** (`/devices/lifecycle`, `test_device_lifecycle.py`): configurable `stale_device_days` threshold (default `20`, `0` = off) in Settings → General, `GET /api/v1/devices/lifecycle`, direct-link TopBar `X New · Y Stale` pill, fleet facts & age distribution, and bulk stale removal.
 - [x] **UI Polish**: sleek global thin scrollbars (`ui/src/style.css`) and Settings pinned above the sidebar Collapse/Expand toggle (`Layout.vue`).
+- [x] **Roadmap Features #1–#13** (`test_alerts_and_digest.py`, `test_roadmap_features.py`):
+  - Outbound alert parity (`new_device`, `device_offline`/`device_recovered`, `dns_anomaly`) + Webhook upgrades (HMAC-SHA256 `X-IPLoom-Signature`, custom headers, transient retry, removed `ntfy`) + Daily/Weekly Network Digest (`services/digest.py`, `AlertsTab.vue`).
+  - Device Notes/Tags/Groups (`routers/groups.py`, `EditDeviceModal.vue`), group-level schedules & shared quotas (`internet_schedules.py`, `internet_quotas.py`), and smart randomized-MAC merge suggestions (`GET /devices/merge-suggestions`, `DeviceLifecycle.vue`).
+  - Homelab Service Uptime & TLS Cert Monitor (`routers/monitors.py`, `service_monitor.py`, `ServiceMonitorsPanel.vue`) + pure-`httpx` WAN Speedtest (`POST /wan/speedtest`, `WanHealthPanel.vue`).
+  - IPAM overlay & IP conflict banner (`GET /devices/ipam`, `Occupancy.vue`), expanded diagnostics (`POST /tools/dns-lookup`, `POST /tools/port-check`, `wol_schedules`), Network Health Score (`GET /analytics/security/score`), DNS threat-feed cross-check (`services/dns_threat_feed.py`), nightly off-site backup for Google Drive/SFTP/WebDAV (`services/maintenance/offsite_backup.py`, `OffsiteBackupCard.vue`), and agentless SSH host telemetry (`POST /ssh/telemetry/{device_id}`).
 - [ ] **UX follow-ups**: error/retry banners on remaining views (DeviceList, DeviceDetails, Logs), centralize PrimeVue `:pt` overrides, split `DeviceDetails`/`Settings`/`Analytics` into tab components.
 
 ### Mobile Application (Flutter)
@@ -74,6 +79,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [ ] **Dynamic Integration Status**: Sync AdGuard, OpenWrt, and MQTT status badges with live backend state.
 
 ### Future Enhancements
+- [ ] **Native IPLoom MCP Server & Scoped API Tokens**: Expose read-only & opt-in action tools (device status, presence, WAN health, WoL, block/unblock, scan trigger) over MCP for Alberto Home Butler and AI assistants, backed by SHA-256 hashed scoped API tokens (`read` | `admin`) in `api_tokens`.
 - [ ] **Theme Engine**: User-selectable accent themes (Indigo, Emerald, Rose).
 
 ---
