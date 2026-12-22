@@ -114,7 +114,7 @@ Only **`ping_scan`** (Scapy **ARP** + **ICMP ping** discovery) decides whether a
 When `ping_scan` misses a previously `online` device:
 1. It is buffered in an **in-memory** queue (`_pending_offline[device_id] = first_ts`) — zero schema migrations and zero DB writes during transient Wi-Fi flaps.
 2. A lightweight `offline_monitor_loop()` ticks every **30 seconds** (sleeping immediately when the queue is empty) and re-probes queued IPs using the same `ARPScanner` + `PingScanner` discovery probes.
-3. If the device responds before **`offline_grace_minutes`** (default `5`, configurable `0–60` in **Settings → General → Automated Discovery**; `0` = instant offline), it is removed silently with **zero** fake offline/online history rows or alerts.
+3. If the device responds before **`offline_grace_minutes`** (default `5`, configurable `0–60` in **Settings → Discovery & Monitoring → Automated Discovery**; `0` = instant offline), it is removed silently with **zero** fake offline/online history rows or alerts.
 4. If it remains unreachable past the grace window, it is confirmed `offline` with `device_status_history.changed_at = first_ts` (the exact timestamp it first entered the queue), while `devices.last_seen` preserves the true `max_last_seen` across sources.
 
 Live queued devices appear inside **Logs & Activity → Connectivity** (see [Logs & Activity](guide/logs-and-activity.md)).

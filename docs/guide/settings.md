@@ -6,20 +6,27 @@ The **Settings** page (`/settings`) controls scanning behavior, integration cred
 
 ## 1. General Settings
 
-Configure core network discovery and system parameters (`/settings?tab=general`):
-- **Target Subnet(s)**: CIDR range(s) swept by the discovery worker (e.g., `192.168.0.0/24`).
-- **Scheduled Scan Interval**: Background sweep cadence (from every 5 minutes to once per day).
+Configure core system preferences (`/settings?tab=general`):
+- **Device Lifecycle**: Configure **Stale Device Threshold (Days Offline)** (`stale_device_days`, default `20`, `0` = disable) to highlight long-offline devices in the Top Bar pill and **Device Lifecycle** (`/devices/lifecycle`) page.
+- **System Timezone**: Searchable IANA timezone selector (e.g., `Asia/Kolkata`, `America/New_York`, `UTC`) with a one-click **Use Browser** button. Controls internet access schedules, nightly maintenance (`00:00` local time), and calendar analytics windows (`Yesterday`, `MTD`, `Last Month`, `YTD`). Takes effect immediately without restarting the container; leave blank to fall back to the `TZ` environment variable.
+- **UI Appearance**: System-wide defaults such as hiding offline devices.
+
+![Settings — General Configuration](../img/settings.png)
+
+---
+
+## 2. Discovery & Monitoring
+
+Configure background LAN scanning, internet uplink checks, and homelab service monitors (`/settings?tab=monitoring`):
+- **Automated Discovery**: Target CIDR subnet(s), scheduled scan interval, **Offline Grace Period (min)** (`0–60`, default `5`, `0` = instant offline), and live scan metrics (`Total Scans`, `Completed`, `Active Jobs`, `Last Discovery Run`).
 - **WAN Monitoring & Auto Speedtest**: Single unified config card (`wan_monitor_config` via `GET/PUT /api/v1/wan/config`):
   - **Enable Background Probing** (default `on`), **Track Public IP** (every 30m via ipify), and **Probe Interval** (`15s`–`1h`, default `60s`).
   - **WAN Target Host / IP** (`1.1.1.1`), **WAN Target Port** (`443`), and optional **Gateway IP** (auto-detected if blank).
   - **Enable Automatic Speedtest** (default `on`) and **Speedtest Interval** (default **every 1 hour**).
   - On-demand **Probe Now** and **Run Speedtest** action buttons (kept out of Analytics for a clean read-only UI).
 - **Homelab Service & TLS Monitors**: Create, manually probe, and delete HTTP(S), TCP port, and TLS certificate expiry monitors shown on **Analytics → Services**.
-- **Device Lifecycle**: Configure **Stale Device Threshold (Days Offline)** (`stale_device_days`, default `20`, `0` = disable) to highlight long-offline devices in the Top Bar pill and **Device Lifecycle** (`/devices/lifecycle`) page.
-- **System Timezone**: Searchable IANA timezone selector (e.g., `Asia/Kolkata`, `America/New_York`, `UTC`) with a one-click **Use Browser** button. Controls internet access schedules, nightly maintenance (`00:00` local time), and calendar analytics windows (`Yesterday`, `MTD`, `Last Month`, `YTD`). Takes effect immediately without restarting the container; leave blank to fall back to the `TZ` environment variable.
-- **UI Appearance**: System-wide defaults such as hiding offline devices.
 
-![Settings — General Configuration](../img/settings.png)
+![Settings — Discovery & Monitoring](../img/settings-monitoring.png)
 
 ---
 

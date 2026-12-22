@@ -48,7 +48,7 @@ If the container was forcefully killed mid-write and refuses to start with a Duc
 
 You can monitor multiple VLANs or subnets if the IPLoom host has routing/interface access to them:
 
-- Enter comma-separated CIDR blocks in **Settings → General** (e.g., `192.168.0.0/24,192.168.10.0/24`).
+- Enter comma-separated CIDR blocks in **Settings → Discovery & Monitoring** (e.g., `192.168.0.0/24,192.168.10.0/24`).
 - Layer 2 ARP discovery works on directly attached subnets; routed remote subnets automatically fall back to parallel ICMP ping sweeps.
 
 ---
@@ -57,7 +57,7 @@ You can monitor multiple VLANs or subnets if the IPLoom host has routing/interfa
 
 IPLoom already performs **3 intra-scan retries** and requires **3 consecutive missed full scans** before marking a device `offline`. If a sleepy IoT or mobile device still flaps:
 
-- Increase the scan interval slightly in **Settings → General** (e.g., from 5 minutes to 10 minutes).
+- Increase the scan interval slightly in **Settings → Discovery & Monitoring** (e.g., from 5 minutes to 10 minutes).
 - Check **Logs & Activity → Connectivity Events** to verify whether the device is genuinely dropping off Wi-Fi or roaming between mesh nodes.
 
 ---

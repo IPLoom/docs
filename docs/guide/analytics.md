@@ -69,7 +69,7 @@ The **Heatmaps** tab (`/analytics?tab=heatmaps`) surfaces day-of-week × hour-of
 
 ## 4. WAN Health & Speedtests
 
-The **WAN** tab (`/analytics?tab=wan`) is dedicated strictly to internet uplink health and speedtest trends (read-only view; all schedules, targets, retention, and manual **Probe Now** / **Run Speedtest** triggers live in [Settings → General](settings.md#1-general-settings) and [Settings → Storage](settings.md#6-storage-data-retention-off-site-backup)):
+The **WAN** tab (`/analytics?tab=wan`) is dedicated strictly to internet uplink health and speedtest trends (read-only view; all schedules, targets, retention, and manual **Probe Now** / **Run Speedtest** triggers live in [Settings → Discovery & Monitoring](settings.md#2-discovery-monitoring) and [Settings → Storage](settings.md#6-storage-data-retention-off-site-backup)):
 
 - **Top KPI Strip**: `WAN Status`, `24h Uptime`, `WAN RTT` (`p95`), `Gateway RTT`, and `Public IPv4`.
 - **Latency History Card**: WAN vs. gateway TCP round-trip time across the selected range.
@@ -81,7 +81,7 @@ The **WAN** tab (`/analytics?tab=wan`) is dedicated strictly to internet uplink 
 
 ## 5. Homelab Services & TLS Monitors
 
-The **Services** tab (`/analytics?tab=services`) provides a clean read-only status board for local HTTP(S), TCP port, and TLS certificate expiry monitors (add/remove/probe controls live in [Settings → General](settings.md#1-general-settings)):
+The **Services** tab (`/analytics?tab=services`) provides a clean read-only status board for local HTTP(S), TCP port, and TLS certificate expiry monitors (add/remove/probe controls live in [Settings → Discovery & Monitoring](settings.md#2-discovery-monitoring)):
 
 - **Top KPI Strip**: `Total Monitors`, `Online`, `Down`, and `Expiring TLS (<14d)`.
 - **Monitor Rows**: Live up/down dot, target address, protocol badge (`HTTP`/`TCP`/`TLS`), 24-hour uptime %, latest latency, and TLS days-remaining badge (`tls_cert_expiring` alert when `< 14` days remain).
