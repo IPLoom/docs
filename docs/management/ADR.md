@@ -159,3 +159,17 @@ Tracks key engineering and operational decisions for IPLoom.
   - Run `offline_monitor_loop()` every `30s` (no-op when queue is empty), probing current DB IPs with `ARPScanner` + `PingScanner`, dropping deleted/merged IDs, recovering silently inside grace, and confirming `offline` under `get_db_lock()` with `device_status_history.changed_at = first_ts` (keeping `devices.last_seen = max_last_seen`).
   - Expose `GET /api/v1/devices/pending-offline` and surface it as a live card inside **Logs → Connectivity**.
 - **Consequences:** Zero DB schema changes and zero DB write churn during transient flaps; accurate outage start timestamps. Single-worker ceiling documented (restart resets in-flight 5m grace timers).
+
+---
+
+## ADR-014: Native Read-Only MCP Server (`mcp` v2 Streamable HTTP)
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Context:** Users want AI assistants (Antigravity, Cursor, Claude Desktop) to query IPLoom telemetry safely without handing over login passwords, short-lived JWTs, or running a separate container competing for DuckDB file locks.
+- **Decision:**
+  - Use the official **`mcp` v2 Python SDK (`MCPServer`)** mounted in-process at `/mcp` (`stateless_http=True`, `json_response=True`, DNS rebinding disabled for LAN/Docker hosts).
+  - Add `api_keys` table storing **SHA-256 hashes** of `iplm_...` tokens (plaintext shown once at creation, revocable, optional expiry, `last_used_at` throttled to 60s).
+  - Ship **12 read-only tools** reusing existing routers/services; exclude write actions, SSH/SFTP, raw SQL, and secrets.
+  - Manage global enable flag, keys, tool list, and copy-paste client configs in **Settings → MCP & API Keys** (`McpTab.vue`).
+- **Consequences:** Zero extra containers or DuckDB lock conflicts; safe read-only LAN AI integration. Scopes column stays ready (`["read"]`) for future opt-in write tools with zero schema migration.

@@ -110,6 +110,7 @@ nav:
       - Device Classification: features/device-classification.md
       - Internet Access Scheduling: features/access-scheduling.md
       - Internet Data Quotas: features/data-quotas.md
+      - MCP Server (Read-Only): features/mcp.md
   - Integrations:
       - integrations/index.md
       - OpenWrt Router: integrations/openwrt.md
