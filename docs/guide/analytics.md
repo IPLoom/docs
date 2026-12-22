@@ -51,6 +51,15 @@ Collapses noisy subdomains (e.g. dozens of `*.netflix.com` or CDN hosts) under t
 
 ![DNS — Root Domain Rollup (eTLD+1)](../img/analytics-dns-roots.png)
 
+### App Usage & Activity Windows (DNS)
+Groups raw DNS domains into friendly apps (YouTube, Netflix, GitHub, WhatsApp, Steam, smart-home ecosystems, etc.) with optional **device group filtering**:
+
+- **Summary Strip**: Classified queries, apps detected, top app with estimated active time, and blocked app queries.
+- **Estimated 5-Minute Active Windows**: Counts distinct 5-minute epoch buckets containing queries for each app so usage time stays bounded and lightweight on DuckDB/ARM hardware.
+- **Adaptive Chart**: Stacked daily bar chart for multi-day ranges (`7D`+), switching automatically to a **Query Share** donut chart on single-day ranges (`24H`/`Yest`).
+
+![DNS — App Usage & Activity Windows](../img/analytics-dns-apps.png)
+
 ---
 
 ## 3. Heatmaps & Device Compare
@@ -100,5 +109,6 @@ The **Security** page (`/security`, promoted from `/analytics?tab=security`) lea
 | **Risky Open Ports** | Hosts exposing sensitive or unencrypted ports (`21`, `22`, `23`, `135`, `139`, `445`, `3389`). | Restrict firewall rules or disable unnecessary services on the host. |
 | **Blocked Devices** | Hosts currently restricted by manual block, schedule, or quota. | Verify active blocks or restore access if needed. |
 | **New Devices (7d)** | Recently observed devices added in the last 7 days. | Confirm expected hardware and assign a display name. |
+| **OpenWrt Port Forwards & Firewall Rules** | Live UCI `redirect` and `rule` entries correlated with LAN devices, highlighting WAN-exposed and high-risk ports (`21`, `22`, `23`, `135`, `139`, `445`, `3389`, `5900`). | Audit forgotten forwards and restrict router-level WAN rules. |
 
 ![Security Center](../img/analytics-security.png)

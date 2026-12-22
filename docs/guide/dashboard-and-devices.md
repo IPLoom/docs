@@ -34,6 +34,8 @@ The **Dashboard** (`/`) aggregates live LAN health into four top-level KPI cards
 | **Network Throughput** | 24-hour time-series area chart comparing Download vs. Upload volume. |
 | **Device Types** | Donut chart breaking down your inventory by classified device category. |
 | **DNS Security Pulse** | 24-hour timeline comparing Passed vs. Blocked DNS requests. |
+| **Service & WAN Uptime (30d)** | Full-width Uptime-Kuma-style daily bars for internet uplink and enabled homelab service monitors. |
+| **Top Apps (24h)** | Ranked friendly app buckets inferred from DNS queries with estimated active windows and blocked counts. |
 
 Use the **WAN status pill** (showing live WAN RTT and 24-hour uptime, linking directly to **Analytics → WAN**) and refresh button in the top-right corner to monitor uplink health or refresh all widgets. A compact stale/error integration banner appears automatically at the top of the Dashboard whenever an enabled integration lags behind its expected sync window.
 

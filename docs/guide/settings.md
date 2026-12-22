@@ -25,6 +25,7 @@ Configure background LAN scanning, internet uplink checks, and homelab service m
   - **Enable Automatic Speedtest** (default `on`) and **Speedtest Interval** (default **every 1 hour**).
   - On-demand **Probe Now** and **Run Speedtest** action buttons (kept out of Analytics for a clean read-only UI).
 - **Homelab Service & TLS Monitors**: Create, manually probe, and delete HTTP(S), TCP port, and TLS certificate expiry monitors shown on **Analytics → Services**.
+- **Public Status Page (`/status`)**: Optional toggle (`status_page_public`, default `off`) enabling unauthenticated access to `/status` for LAN/Tailscale viewing. Internal target URLs and IPs are omitted whenever accessed signed out.
 
 ![Settings — Discovery & Monitoring](../img/settings-monitoring.png)
 
