@@ -18,6 +18,7 @@ Real-time application log viewer (`/logs?tab=all`) backed by IPLoom's structured
 ## 2. Connectivity Events
 
 Chronological feed of every device `online` and `offline` transition (`/logs?tab=connectivity`), paired with event volume charts:
+- **Live Offline Grace Queue**: When devices missed by ARP/ping are being monitored before confirming `offline`, a compact amber banner card appears at the top (plus a count pill on the **Connectivity** tab) showing each queued device, IP, queue start time, and remaining countdown (`GET /api/v1/devices/pending-offline`). Hidden automatically when empty.
 - Spot flapping Wi-Fi clients, intermittent IoT sensors, or unexpected server reboots.
 - Search by device name, IP, or MAC address to inspect a single host's connection stability.
 

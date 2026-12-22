@@ -145,3 +145,17 @@ Tracks key engineering and operational decisions for IPLoom.
 - **Context:** SSH lived in a fixed-size modal (`TerminalModal.vue`) with password-only, per-session credentials. UI primary color was black/white but PrimeVue preset, focus rings and several icon accents still used blue/indigo.
 - **Decision:** (1) Replace the modal with `/ssh` (`SshWorkspace.vue` + `SshTerminal.vue`): candidate host list, multi-tab sessions, key drawer. (2) Add `ssh_keys` / `ssh_profiles` tables; secrets (passwords, private keys, passphrases) are Fernet-encrypted (`core/vault.py`, key derived from `secret_key`) and never returned by REST; the WebSocket accepts `profile_id`/`key_id` and decrypts server-side. Key + OpenSSH certificate auth via paramiko (`Ed25519/RSA/ECDSA`). Saving credentials is opt-in. (3) PrimeVue preset, Tailwind `primary`, CSS tokens and focus rings switched to slate/white; color remains only for semantic status and chart categories.
 - **Consequences:** Rotating `.secret_key` invalidates saved SSH secrets (must be re-entered). Device Details "SSH" deep-links to `/ssh?ip=&port=&name=`. TOFU host-key flow unchanged.
+
+---
+
+## ADR-013: Strict Scan-Only Presence & In-Memory Offline Grace Queue
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Context:** `recalculate_device_status()` previously used OR logic across `ping_scan` (15m TTL) and enrichment integrations (`openwrt`, `deco`, `adguard` at 45m TTL), plus direct `UPDATE devices SET status = 'online'` in `deco.py`. Sleeping or departed devices stayed "online" for up to 45m, then flapped offline/online when integration syncs fired.
+- **Decision:**
+  - Make `source == 'ping_scan'` (Scapy `ARPScanner` + `PingScanner`) the sole authority for `devices.status`; integrations strictly enrich metadata/`last_seen` (`deco.py` no longer forces `status = 'online'`).
+  - Add a thread-safe, single-process in-memory grace queue (`_pending_offline: dict[str, datetime]`) in `backend/app/services/devices.py` controlled by `offline_grace_minutes` (default `5`, clamped `0–60`, `0` = instant offline).
+  - Run `offline_monitor_loop()` every `30s` (no-op when queue is empty), probing current DB IPs with `ARPScanner` + `PingScanner`, dropping deleted/merged IDs, recovering silently inside grace, and confirming `offline` under `get_db_lock()` with `device_status_history.changed_at = first_ts` (keeping `devices.last_seen = max_last_seen`).
+  - Expose `GET /api/v1/devices/pending-offline` and surface it as a live card inside **Logs → Connectivity**.
+- **Consequences:** Zero DB schema changes and zero DB write churn during transient flaps; accurate outage start timestamps. Single-worker ceiling documented (restart resets in-flight 5m grace timers).

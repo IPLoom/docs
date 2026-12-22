@@ -39,16 +39,23 @@ sequenceDiagram
     W->>D: Upsert Device Inventory
     
     rect rgb(230, 245, 255)
-        Note over W, N: Phase 3: Reliability Check (Soft Offline)
-        W->>W: Identify missing 'online' devices
-        W->>N: Perform 3 Intra-Scan Retries (ARP+Ping)
-        N-->>W: Recovery response?
+        Note over W, N: Phase 3: Strict Scan-Only Presence & Grace Queue
+        W->>D: Mark ping_scan 'offline' if last_seen < job_start
+        W->>W: Enqueue missing 'online' devices in memory (_pending_offline)
+        Note over W: Integrations (OpenWrt/Deco/AdGuard) only enrich metadata
     end
 
-    W->>D: Increment missing_count for devices still lost
-    W->>D: If missing_count >= 3, set status: 'offline'
-    W->>W: Publish MQTT Status
     W->>D: Set status: 'done'
+
+    loop Every 30s (only while queue non-empty)
+        W->>N: Re-probe queued IPs (ARPScanner + PingScanner)
+        alt Device responds
+            W->>D: Mark ping_scan 'online' & remove from queue silently
+        else Still unreachable after offline_grace_minutes
+            W->>D: Set status: 'offline' (history changed_at = first_ts)
+            W->>W: Publish MQTT offline + watched alert
+        end
+    end
 ```
 
 ### ⚡ Real-Time Subnet Streaming Scan (Radar)
@@ -96,15 +103,21 @@ IPLoom uses a multi-service fallback chain to identify device manufacturers:
 2.  **External API Chain**: Iteratively queries `macvendors.com`, `macvendors.co`, and `maclookup.app`.
 3.  **Rate-Limit Handling**: If any service returns a `429 Too Many Requests`, IPLoom engages a **1-hour global cool-down** to prevent further spamming and protect your IP reputation.
 
-## Reliability: Soft Offline & Retries
+## Reliability: Strict Scan-Only Presence & In-Memory Grace Queue
 
-To prevent dashboard "flickering" (devices jumping between online/offline), IPLoom implements a two-layer reliability check:
+To prevent dashboard "flickering" and eliminate ghost `online` states caused by cached DHCP leases or stray DNS queries:
 
-### 1. Intra-Scan Retries
-If a previously "Online" device is missing during the initial discovery phase, the system immediately performs **3 targeted re-checks** with a 2-second delay between them. This resolves 90% of temporary network glitches (like a device waking from sleep) within the same scan.
+### 1. Strict Scan-Only Source of Truth
+Only **`ping_scan`** (Scapy **ARP** + **ICMP ping** discovery) decides whether a device is `online` or `offline`. Integrations (**OpenWrt**, **TP-Link Deco**, **AdGuard Home**) strictly **enrich** metadata, Wi-Fi RSSI, DHCP, DNS, and traffic — they update `last_seen` but never force or hold a device `online`.
 
-### 2. Multi-Scan Threshold
-If a device fails all intra-scan retries, it is not immediately marked offline. Instead, its `missing_count` is incremented. A device is only declared **Offline** after being missing for **3 consecutive full scan cycles**.
+### 2. In-Memory Offline Grace Queue
+When `ping_scan` misses a previously `online` device:
+1. It is buffered in an **in-memory** queue (`_pending_offline[device_id] = first_ts`) — zero schema migrations and zero DB writes during transient Wi-Fi flaps.
+2. A lightweight `offline_monitor_loop()` ticks every **30 seconds** (sleeping immediately when the queue is empty) and re-probes queued IPs using the same `ARPScanner` + `PingScanner` discovery probes.
+3. If the device responds before **`offline_grace_minutes`** (default `5`, configurable `0–60` in **Settings → General → Automated Discovery**; `0` = instant offline), it is removed silently with **zero** fake offline/online history rows or alerts.
+4. If it remains unreachable past the grace window, it is confirmed `offline` with `device_status_history.changed_at = first_ts` (the exact timestamp it first entered the queue), while `devices.last_seen` preserves the true `max_last_seen` across sources.
+
+Live queued devices appear inside **Logs & Activity → Connectivity** (see [Logs & Activity](guide/logs-and-activity.md)).
 
 ## Worker Architecture
 
