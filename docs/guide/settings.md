@@ -9,6 +9,12 @@ The **Settings** page (`/settings`) controls scanning behavior, integration cred
 Configure core network discovery and system parameters (`/settings?tab=general`):
 - **Target Subnet(s)**: CIDR range(s) swept by the discovery worker (e.g., `192.168.0.0/24`).
 - **Scheduled Scan Interval**: Background sweep cadence (from every 5 minutes to once per day).
+- **WAN Monitoring & Auto Speedtest**: Single unified config card (`wan_monitor_config` via `GET/PUT /api/v1/wan/config`):
+  - **Enable Background Probing** (default `on`), **Track Public IP** (every 30m via ipify), and **Probe Interval** (`15s`–`1h`, default `60s`).
+  - **WAN Target Host / IP** (`1.1.1.1`), **WAN Target Port** (`443`), and optional **Gateway IP** (auto-detected if blank).
+  - **Enable Automatic Speedtest** (default `on`) and **Speedtest Interval** (default **every 1 hour**).
+  - On-demand **Probe Now** and **Run Speedtest** action buttons (kept out of Analytics for a clean read-only UI).
+- **Homelab Service & TLS Monitors**: Create, manually probe, and delete HTTP(S), TCP port, and TLS certificate expiry monitors shown on **Analytics → Services**.
 - **Device Lifecycle**: Configure **Stale Device Threshold (Days Offline)** (`stale_device_days`, default `20`, `0` = disable) to highlight long-offline devices in the Top Bar pill and **Device Lifecycle** (`/devices/lifecycle`) page.
 - **System Timezone**: Searchable IANA timezone selector (e.g., `Asia/Kolkata`, `America/New_York`, `UTC`) with a one-click **Use Browser** button. Controls internet access schedules, nightly maintenance (`00:00` local time), and calendar analytics windows (`Yesterday`, `MTD`, `Last Month`, `YTD`). Takes effect immediately without restarting the container; leave blank to fall back to the `TZ` environment variable.
 - **UI Appearance**: System-wide defaults such as hiding offline devices.
@@ -102,7 +108,7 @@ Click **Upload Asset** to drag-and-drop or browse for a new logo/icon:
 
 Keep DuckDB storage bounded and protected against SD-card failure (`/settings?tab=storage`):
 - **Live Storage Metrics**: Inspect current disk usage for `final_scanner.duckdb`, `dns_logs.duckdb`, and available host disk space.
-- **Data Retention Windows**: Customize retention days for scans, status history, traffic/Wi-Fi telemetry, DNS logs, and notifications (`0` disables pruning).
+- **Data Retention Windows**: Customize retention days for scans, status history, traffic/Wi-Fi telemetry, DNS logs, notifications (`0` disables pruning), plus **WAN Probes (d)** (default `30`, `1–365`) and **Speedtests (d)** (default `90`, `1–730`).
 - **On-Demand Prune & Compact**: Run batched retention rollups/pruning or trigger `COPY FROM DATABASE` compaction to physically shrink `.duckdb` files on disk.
 - **Nightly Off-Site Backup**: Ship a checkpointed DuckDB snapshot (`iploom-YYYY-MM-DD.duckdb`) nightly after compaction to **Google Drive** (OAuth2 with least-privilege `drive.file` scope), **SFTP** (verified against `/data/ssh_known_hosts` — trust the server once in `/ssh`), or **WebDAV**, with Fernet-encrypted credentials, automatic rotation (`keep_last`), and an on-demand **Back Up Now** button.
 - **Local Backup & Restore**: Download a full DuckDB backup snapshot or upload a backup file to restore.

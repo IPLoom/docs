@@ -1,34 +1,21 @@
-# Analytics & Security
+# Analytics
 
-The **Analytics** page (`/analytics`) turns historical DuckDB telemetry and hourly rollups into actionable bandwidth, DNS, and security insights across three dedicated tabs.
+The **Analytics** page (`/analytics`) turns historical DuckDB telemetry and hourly rollups into actionable bandwidth, DNS, heatmap, WAN, and service monitoring insights across five dedicated tabs — with a dedicated two-row header (**Row 1:** view tabs · **Row 2:** monochrome Range strip with `24H`, `Yest`, `7D`, `30D`, `3M`, `MTD`, `Last M`, `YTD`, `1Y`, `All`, and `Custom` `From`/`To` date picker).
+
+> **Note:** The Security Center moved from `/analytics?tab=security` to its own dedicated page at **`/security`** (existing `?tab=security` links redirect automatically).
 
 ---
 
-## 1. Traffic, Usage & WAN Health
+## 1. Traffic & Usage
 
-The default **Traffic** tab analyzes internet uplink health alongside network-wide bandwidth collected from [OpenWrt](../integrations/openwrt.md) (`nlbwmon`):
+The default **Traffic** tab analyzes network-wide bandwidth collected from [OpenWrt](../integrations/openwrt.md) (`nlbwmon`):
 
-- **WAN & Gateway Health**: Continuous background TCP probe tracking external WAN reachability, 24-hour uptime %, gateway & WAN RTT (with p95 latency and 24-hour timeline chart), public IPv4 address, and on-demand **Probe Now**. Available even without OpenWrt configured.
-- **Time-Range Selector**: Switch between `24h`, `7d`, `30d`, `3m`, `MTD`, `YTD`, `1y`, and `All` (seamlessly combining raw telemetry with hourly rollups).
+- **Compact KPI Strip**: `Total Download`, `Total Upload`, `Active Devices`, and `Avg Throughput`.
 - **Aggregate Traffic Timeline**: Dual-series Download vs. Upload chart highlighting peak throughput windows.
 - **Top Bandwidth Consumers**: Ranked breakdown of devices transferring the most data.
 - **Device Type & Category Usage**: Compare inventory distribution against actual traffic share per category.
-- **Activity Heatmap**: Day-of-week × hour-of-day intensity matrix showing when your LAN is busiest.
 
-![Analytics — Traffic, Usage & WAN Health](../img/analytics-overview.png)
-
-### WAN & Gateway Health Monitor & Speedtest
-Continuous 60-second background TCP probe tracking external WAN reachability (`1.1.1.1:443` by default), local gateway RTT, 24-hour uptime percentage, `p95` latency, and public IPv4 address. Includes an on-demand **Probe Now** button, a lightweight zero-binary **Run Speedtest** probe (download/upload Mbps, idle vs. loaded latency, and jitter via Cloudflare speed endpoints), and a 24-hour WAN vs. Gateway RTT line chart. Outages, recoveries, and public IP changes fire alerts via [Outbound Alert Channels](settings.md#3-outbound-alert-channels-scheduled-digest).
-
-![WAN & Gateway Health Monitor](../img/analytics-wan-health.png)
-
-### Homelab Service & TLS Certificate Monitors
-Monitor local HTTP(S) web apps, TCP ports, and TLS certificate expiration dates right alongside WAN health (no external uptime tool required):
-- **HTTP/HTTPS**: Tracks reachability, expected HTTP status code, response latency, and TLS certificate days remaining.
-- **TCP / TLS**: Async socket connect probes and certificate expiry checks (`tls_cert_expiring` alert when `< 14` days remain).
-- **24-Hour Uptime & On-Demand Probe**: Displays 24h uptime %, latest latency, TLS days-remaining badge, and one-click **Probe**.
-
-![Homelab Service & TLS Certificate Monitors](../img/analytics-service-monitors.png)
+![Analytics — Traffic & Usage](../img/analytics-overview.png)
 
 ---
 
@@ -66,9 +53,46 @@ Collapses noisy subdomains (e.g. dozens of `*.netflix.com` or CDN hosts) under t
 
 ---
 
-## 3. Security Center
+## 3. Heatmaps & Device Compare
 
-The **Security** tab (`/analytics?tab=security`) leads with a live **Network Health Score** card (`0–100`, `A`–`D` grade, with clickable remediation pills powered by `GET /api/v1/analytics/security/score`), followed by a 4-card KPI overview strip and four clickable audit panels:
+The **Heatmaps** tab (`/analytics?tab=heatmaps`) surfaces day-of-week × hour-of-day behavioral patterns using rolled-up hourly tables unioned with live logs:
+
+- **Traffic Consumption Heatmap**: Hourly byte intensity with optional **Highlight anomalies (>2× avg)** overlay (10 MB noise floor) flagging surprise spikes.
+- **DNS Activity Heatmap**: Switch between **All Queries**, **Blocked**, and **Block %** modes with timezone-accurate day/hour bucketing.
+- **Connectivity Flaps Heatmap**: Visualizes recurring offline transitions from `device_status_history` to spot unstable devices or scheduled drops.
+- **Click-a-Cell Drilldown**: Click any cell to inspect top contributing devices for that hour and jump straight to filtered logs.
+- **Device Compare**: Overlay up to **3 devices'** hourly traffic or DNS query counts on a single line chart.
+
+![Analytics — Heatmaps & Device Compare](../img/analytics-heatmaps.png)
+
+---
+
+## 4. WAN Health & Speedtests
+
+The **WAN** tab (`/analytics?tab=wan`) is dedicated strictly to internet uplink health and speedtest trends (read-only view; all schedules, targets, retention, and manual **Probe Now** / **Run Speedtest** triggers live in [Settings → General](settings.md#1-general-settings) and [Settings → Storage](settings.md#6-storage-data-retention-off-site-backup)):
+
+- **Top KPI Strip**: `WAN Status`, `24h Uptime`, `WAN RTT` (`p95`), `Gateway RTT`, and `Public IPv4`.
+- **Latency History Card**: WAN vs. gateway TCP round-trip time across the selected range.
+- **Speedtest History Card**: Full-width chart with **Throughput** (`Download` / `Upload` Mbps) and **Latency & Jitter** (`Idle` / `Loaded` / `Jitter` ms) segmented toggle. Renders as labeled bars for `≤ 2` runs and switches automatically to line charts at `3+` runs. Default auto-speedtest cadence is **every 1 hour**.
+
+![WAN & Gateway Health Monitor](../img/analytics-wan-health.png)
+
+---
+
+## 5. Homelab Services & TLS Monitors
+
+The **Services** tab (`/analytics?tab=services`) provides a clean read-only status board for local HTTP(S), TCP port, and TLS certificate expiry monitors (add/remove/probe controls live in [Settings → General](settings.md#1-general-settings)):
+
+- **Top KPI Strip**: `Total Monitors`, `Online`, `Down`, and `Expiring TLS (<14d)`.
+- **Monitor Rows**: Live up/down dot, target address, protocol badge (`HTTP`/`TCP`/`TLS`), 24-hour uptime %, latest latency, and TLS days-remaining badge (`tls_cert_expiring` alert when `< 14` days remain).
+
+![Homelab Service & TLS Certificate Monitors](../img/analytics-service-monitors.png)
+
+---
+
+## 6. Security Center (`/security`)
+
+The **Security** page (`/security`, promoted from `/analytics?tab=security`) leads with a live **Network Health Score** card (`0–100`, `A`–`D` grade, with clickable remediation pills powered by `GET /api/v1/analytics/security/score`), followed by a 4-card KPI overview strip and four clickable audit panels:
 
 | Audit Panel | What It Tracks | Recommended Action |
 | :--- | :--- | :--- |
@@ -77,4 +101,4 @@ The **Security** tab (`/analytics?tab=security`) leads with a live **Network Hea
 | **Blocked Devices** | Hosts currently restricted by manual block, schedule, or quota. | Verify active blocks or restore access if needed. |
 | **New Devices (7d)** | Recently observed devices added in the last 7 days. | Confirm expected hardware and assign a display name. |
 
-![Analytics — Security Center](../img/analytics-security.png)
+![Security Center](../img/analytics-security.png)

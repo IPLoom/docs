@@ -12,7 +12,8 @@ The **SSH** workspace (`/ssh` in the left sidebar) is a full browser-based SSH c
 - **Custom Host Quick-Connect:** Enter any IP address and custom port at the top of the Hosts panel to open a tab immediately.
 - **Hide / Show Hosts:** Click **Hide Hosts** in the header to reclaim horizontal space when working in Side Split or WinSCP layout; the terminal automatically refits via `ResizeObserver`.
 - **Device Details Deep-Link:** Clicking the **Terminal (`>_`)** icon on any device's Open Ports card navigates directly to `/ssh` with that host pre-selected in a new tab.
-- **Multi-Tab Concurrency:** Open multiple independent tabs (even multiple sessions to the same host), each with its own live status dot (`Connected`, `Connecting`, `Disconnected`), copy screen text, clear, font zoom (`A-` / `A+`), reconnect, and disconnect controls.
+- **Multi-Tab Concurrency:** Open multiple independent tabs (even multiple sessions to the same host), each with its own live status dot (`Connected`, `Connecting`, `Disconnected`), live elapsed uptime timer (`MM:SS` / `H:MM:SS`), inline **Reconnect** button after disconnect, copy screen text, clear, font zoom (`A-` / `A+`), and disconnect controls.
+- **Light & Dark Terminal Themes:** In light mode the terminal uses a crisp white background (`#ffffff`) with high-contrast ANSI colors, switching live with the app theme toggle.
 - **Terminal Right-Click Menu & Quick Commands:** Right-click inside the terminal for **Copy Selection**, **Paste**, **Clear Terminal**, **Save Selection as Command**, and a **Quick Commands ▸** fan-out submenu featuring **100 alphabetically sorted built-in commands** (Linux, Raspberry Pi, OpenWrt, Docker, Networking, Systemd) plus user-saved custom snippets with live substring search. Selecting a command inserts it into the prompt without executing so you can edit flags or arguments before pressing Enter.
 
 ![Terminal Right-Click Menu with Quick Commands Fan-Out](../img/ssh-context-menu.png)

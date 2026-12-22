@@ -10,7 +10,7 @@ The top navigation bar is persistent across every screen and provides:
 
 - **Global Command Search (`Ctrl+K` / `⌘+K`)**: Instantly jump to any device by hostname, display name, IP, MAC address, or vendor, or navigate directly to a page.
 - **Integration Status Pills**: Live color-coded indicators for **OpenWrt**, **AdGuard Home**, **TP-Link Deco**, **Tailscale**, and **MQTT** — green means healthy, amber/red highlights sync errors.
-- **Live WebSocket Indicator**: Confirms real-time push updates are connected (`/api/v1/notifications/ws`).
+- **Live WebSocket & Integration Health Indicator**: Confirms real-time push updates are connected (`/api/v1/notifications/ws`) and turns **amber/red** with a `· N stale` count if any enabled integration's last successful sync goes stale or errors. Clicking opens a popover showing exact sync age and health badge.
 - **New & Stale Lifecycle Pill**: Displays live counts (`X New · Y Stale`) for devices discovered in the last 24 hours and offline devices exceeding your configured stale threshold (default `20` days). Clicking the pill navigates directly to **Device Lifecycle** (`/devices/lifecycle`).
 - **Notifications Bell**: Displays unread alert badges for newly discovered devices, policy triggers, and integration warnings.
 - **Theme Toggle**: Switch between Light and Dark themes (persisted in browser `localStorage`).
@@ -35,7 +35,7 @@ The **Dashboard** (`/`) aggregates live LAN health into four top-level KPI cards
 | **Device Types** | Donut chart breaking down your inventory by classified device category. |
 | **DNS Security Pulse** | 24-hour timeline comparing Passed vs. Blocked DNS requests. |
 
-Use the **WAN status pill** (showing live WAN RTT and 24-hour uptime, linking directly to **Analytics → Traffic**) and refresh button in the top-right corner to monitor uplink health or refresh all widgets.
+Use the **WAN status pill** (showing live WAN RTT and 24-hour uptime, linking directly to **Analytics → WAN**) and refresh button in the top-right corner to monitor uplink health or refresh all widgets. A compact stale/error integration banner appears automatically at the top of the Dashboard whenever an enabled integration lags behind its expected sync window.
 
 ![IPLoom Dashboard Overview](../img/dashboard.png)
 
