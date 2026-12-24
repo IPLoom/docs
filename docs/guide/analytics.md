@@ -14,6 +14,7 @@ The default **Traffic** tab analyzes network-wide bandwidth collected from [Open
 - **Aggregate Traffic Timeline**: Dual-series Download vs. Upload chart highlighting peak throughput windows.
 - **Top Bandwidth Consumers**: Ranked breakdown of devices transferring the most data.
 - **Device Type & Category Usage**: Compare inventory distribution against actual traffic share per category.
+- **Data by App & Website (Bytes)**: When [OpenWrt](../integrations/openwrt.md) `conntrack` (`nf_conntrack_acct=1`) and AdGuard Home are active, displays real per-app byte totals (`↓ rx · ↑ tx`), mapped vs. unmapped coverage %, top client, and a **Data Share** donut chart (`GET /api/v1/analytics/dns/app-bytes`). Flows whose destination IP isn't in `dns_ip_cache` (e.g., shared CDNs, cached DNS, or DoH) are grouped honestly under **Unmapped**.
 
 ![Analytics — Traffic & Usage](../img/analytics-overview.png)
 

@@ -138,6 +138,8 @@ High-volume AdGuard Home DNS query logs are stored in a dedicated DuckDB databas
 - `dns_domains`: Normalized domain dictionary (`id`, `domain`); orphan domains are pruned automatically when no longer referenced by `dns_logs`.
 - `dns_logs`: Per-query records linked to `device_id`, `domain_id`, query type, blocked status, and timestamp.
 - `dns_device_hourly`: Hourly per-device DNS aggregates (`device_id`, `hour`, `total_queries`, `blocked_queries`, `avg_response_ms`) rolled up before raw `dns_logs` are pruned.
+- `dns_ip_cache`: Bounded cache mapping resolved public `A`/`AAAA` answer IPs (`ip` PK) to `domain` and `last_seen`, populated during AdGuard Home sync for `conntrack` byte attribution.
+- `app_flow_usage`: Hourly per-device/per-domain flow byte rollups (`hour`, `device_id`, `domain` PK, `rx_bytes`, `tx_bytes`) populated from OpenWrt `conntrack -L` deltas (unmapped flows roll into `_unmapped_`).
 - `dns_threat_domains`: Cached Abuse.ch URLhaus malicious domain list refreshed nightly and joined against `dns_domains` for threat-feed alerts.
 
 ### Additional Operational Tables (`final_scanner.duckdb`)

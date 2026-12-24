@@ -8,6 +8,7 @@ IPLoom uses a **"Pull" model**, connecting to your router via its JSON-RPC API (
 
 **Features:**
 - **Traffic Monitoring**: Tracks Download/Upload usage per device (requires `nlbwmon`) for **all** devices, including Static IPs.
+- **Per-App / Per-Website Byte Tracking**: Combines OpenWrt `conntrack -L` flow counters (`nf_conntrack_acct=1`) with AdGuard Home's DNS-answer IP cache to show real byte totals per app/domain in **Analytics → Traffic → Data by App & Website** (Web & Mobile).
 - **Lease Tracking**: Shows when a device's IP lease will expire.
 - **Static IP Support**: Automatically correlates traffic data for devices with Static IPs by looking them up in the local database.
 - **Immediate Device Blocking**: Cut off internet access instantly using firewall rules and connection flushing.
@@ -19,45 +20,67 @@ IPLoom uses a **"Pull" model**, connecting to your router via its JSON-RPC API (
 
 ## 1. Router Setup (OpenWRT)
 
-### Step 1: Install Dependencies
-To enable extensive monitoring, you need to install `nlbwmon` and file capabilities.
+### Option A: Guided Setup Wizard (Recommended)
+
+IPLoom includes a built-in **OpenWrt Setup Wizard (SSH)** with **Dry-Run → Review Plan → Apply & Verify** so you don't have to hand-edit JSON ACL files or run commands manually.
+
+1. Go to **Settings → Integrations → OpenWrt** and click **Setup Wizard**.
+2. Enter your router host/IP and SSH credentials (supports **password** — including a blank `root` password on default Dropbear — **saved SSH key**, or **saved SSH profile**).
+   - First-time connections prompt you to verify the router's **SHA-256 SSH host-key fingerprint** (TOFU).
+3. Click **Run Dry-Run Check** (strictly read-only). The wizard inspects:
+   - OpenWrt release, model, package manager (`opkg` or `apk`), and free `/overlay` space (warns below 2 MB)
+   - Installed packages: `nlbwmon`, `rpcd-mod-file`, `conntrack` *(plus optional `luci-app-nlbwmon`)*
+   - `nlbwmon` and `rpcd` service states
+   - `net.netfilter.nf_conntrack_acct=1` kernel accounting (live + persisted)
+   - RPCD exec permissions (recognizes both the drop-in `/usr/share/rpcd/acl.d/iploom.json` and existing legacy `luci-base.json` grants)
+4. Review the checklist and exact command preview, then click **Apply Changes**.
+   - Only missing/out-of-date items are touched (strictly idempotent, never runs `upgrade`).
+   - Uses a validated drop-in ACL file (`/usr/share/rpcd/acl.d/iploom.json`) with `jsonfilter` validation and **automatic rollback** if `rpcd restart` fails.
+   - Persists conntrack byte accounting via drop-in `/etc/sysctl.d/99-iploom.conf`.
+5. The wizard automatically re-checks the router and verifies IPLoom's RPC connection.
+
+---
+
+### Option B: Manual Setup (SSH)
+
+If you prefer configuring the router yourself:
+
+#### Step 1: Install Dependencies & Enable Conntrack Accounting
 
 1. SSH into your router:
    ```bash
    ssh root@192.168.1.1
    ```
 
-2. Install packages:
+2. Install packages and enable `nlbwmon`:
    ```bash
    opkg update
-   opkg install nlbwmon luci-app-nlbwmon rpcd-mod-file
-   
-   # Enable nlbwmon
+   opkg install nlbwmon rpcd-mod-file conntrack
+   # Optional LuCI web UI page:
+   # opkg install luci-app-nlbwmon
+
    /etc/init.d/nlbwmon enable
    /etc/init.d/nlbwmon start
    ```
 
-### Step 2: Configure Permissions (ACL)
-By default, the router blocks `exec` commands for remote JSON-RPC sessions. To enable **Real-time Traffic Tracking** and **Immediate Device Blocking**, you must allow specific system commands to run.
+3. Enable per-flow byte accounting for `conntrack` (used for both connection flushing and per-app byte attribution):
+   ```bash
+   mkdir -p /etc/sysctl.d
+   echo 'net.netfilter.nf_conntrack_acct=1' > /etc/sysctl.d/99-iploom.conf
+   sysctl -w net.netfilter.nf_conntrack_acct=1
+   ```
 
-1.  **Edit the base ACL file:**
-    ```bash
-    vi /usr/share/rpcd/acl.d/luci-base.json
-    ```
+#### Step 2: Configure Permissions (Drop-in ACL)
 
-2.  **Locate the "file" section:**
-    It looks like this:
-    ```json
-    "file": {
-        "/": [ "list" ],
-        "/*": [ "list" ]
-    },
-    ```
+By default, the router blocks `exec` commands for remote JSON-RPC sessions. Instead of editing `luci-base.json` directly, create a dedicated drop-in file `/usr/share/rpcd/acl.d/iploom.json`:
 
-3.  **Add the execution permissions:**
-    Ensure your `file` section includes the following execution paths:
-    ```json
-    "file": {
+```bash
+cat <<'EOF' > /usr/share/rpcd/acl.d/iploom.json
+{
+  "iploom": {
+    "description": "IPLoom bandwidth monitoring, conntrack, and firewall control",
+    "read": {
+      "file": {
         "/": [ "list" ],
         "/*": [ "list" ],
         "/usr/sbin/nlbw": [ "exec" ],
@@ -65,21 +88,23 @@ By default, the router blocks `exec` commands for remote JSON-RPC sessions. To e
         "/bin/sh": [ "exec" ],
         "/etc/init.d/firewall": [ "exec" ],
         "/usr/sbin/conntrack": [ "exec" ]
-    },
-    ```
-    *(Note: Ensure there are commas at the end of each line to maintain valid JSON syntax)*
+      }
+    }
+  }
+}
+EOF
 
-4.  **Restart the RPC Daemon:**
-    ```bash
-    /etc/init.d/rpcd restart
-    ```
+# Validate JSON and restart rpcd
+jsonfilter -i /usr/share/rpcd/acl.d/iploom.json -e '@' >/dev/null
+/etc/init.d/rpcd restart
+```
 
 This grants the integration permission to run:
-- `/usr/sbin/nlbw`: For bandwidth tracking.
+- `/usr/sbin/nlbw`: For per-device bandwidth tracking.
 - `/sbin/uci`: For prioritizing firewall rules.
 - `/bin/sh`: For executing system scripts.
 - `/etc/init.d/firewall`: For reloading the firewall.
-- `/usr/sbin/conntrack`: For killing active data streams when a device is blocked.
+- `/usr/sbin/conntrack`: For flushing active connections on block and reading per-flow byte counters.
 
 ---
 
