@@ -173,3 +173,17 @@ Tracks key engineering and operational decisions for IPLoom.
   - Ship **12 read-only tools** reusing existing routers/services; exclude write actions, SSH/SFTP, raw SQL, and secrets.
   - Manage global enable flag, keys, tool list, and copy-paste client configs in **Settings → MCP & API Keys** (`McpTab.vue`).
 - **Consequences:** Zero extra containers or DuckDB lock conflicts; safe read-only LAN AI integration. Scopes column stays ready (`["read"]`) for future opt-in write tools with zero schema migration.
+
+---
+
+## ADR-015: Additive VNC (WS↔TCP + Optional SSH Tunnel) & Native RDP Launch
+
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** Adding remote desktop access (VNC and RDP) to `/ssh` risked bloating the multi-arch monolithic Docker image (`linux/amd64`, `linux/arm64`) and saturating Raspberry Pi CPU/RAM if `guacd` were bundled unconditionally.
+- **Decision:**
+  - Keep existing SSH tables (`ssh_profiles`, `ssh_keys`, `ssh_snippets`), endpoints, `/ssh` route, and sidebar label untouched.
+  - Add a separate `remote_profiles` table (workspace-shared, Fernet-encrypted `password_enc`, optional `ssh_tunnel` / `ssh_profile_id`) and `/api/v1/remote` router (`backend/app/routers/remote.py`).
+  - **VNC**: pure-JS `@novnc/novnc` canvas (`VncViewer.vue`) connecting to `/api/v1/remote/ws/vnc` (`verify_ws_token()`, close `1008` on invalid token/IP) with direct TCP relay (`asyncio.open_connection`) or optional Paramiko `direct-tcpip` SSH tunnel reusing existing `_resolve_credentials()` and `ssh_known_hosts`. Set Vite `build.target: 'es2022'` for `@novnc/novnc@1.7.0` top-level `await`.
+  - **RDP**: client-side `.rdp` file download + `rdp://` URI launcher (`rdpLauncher.js`, `RdpConnectModal.vue`) — never embeds plaintext passwords; provides explicit Copy Password via authenticated `POST /api/v1/remote/profiles/{id}/reveal-password`.
+- **Consequences:** Zero `Dockerfile` or `backend/requirements.txt` bloat and near-zero Pi overhead for VNC proxying. In-browser RDP requires an optional future `guacd` sidecar (`GUACD_HOST`).

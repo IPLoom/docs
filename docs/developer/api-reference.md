@@ -133,6 +133,12 @@ A live, interactive Swagger UI is available at:
 - **Quick Command Snippets**: `GET` / `POST` `/ssh/snippets`, `DELETE /ssh/snippets/{snippet_id}` (Manage reusable one-click shell commands)
 - **Session-Scoped SFTP**: `GET /ssh/sftp/{session_id}/list`, `GET /ssh/sftp/{session_id}/download`, `POST /ssh/sftp/{session_id}/upload`, `POST /ssh/sftp/{session_id}/mkdir`, `POST /ssh/sftp/{session_id}/rename`, `POST /ssh/sftp/{session_id}/chmod`, `DELETE /ssh/sftp/{session_id}` (Reuses the active authenticated SSH session; enforces user ownership and 64 KB streamed transfers)
 
+### VNC & RDP Remote Access (`/remote`)
+- **Remote Candidates**: `GET /remote/candidates?protocol=vnc|rdp` (List devices with VNC `5900–5909`/`vnc`/`rfb` or RDP `3389`/`ms-wbt-server`/`rdp` open, plus saved `remote_profiles` and matching `ssh_profiles` metadata for VNC tunneling)
+- **Saved Remote Profiles**: `GET` / `PUT` `/remote/profiles`, `DELETE /remote/profiles/{profile_id}` (Workspace-shared VNC/RDP credentials; passwords Fernet-encrypted and never returned in list responses)
+- **Reveal Saved Password**: `POST /remote/profiles/{profile_id}/reveal-password` (Explicit authenticated decrypt for VNC auth or RDP Copy Password) and `POST /remote/ssh-profiles/{ssh_profile_id}/reveal-password` (Optional helper for OS/PAM-auth VNC servers when the matching SSH profile uses password auth)
+- **WebSocket VNC Proxy**: `/remote/ws/vnc?ip=&port=&token=&ssh_profile_id=` (`WebSocket`): Authenticated binary WS↔TCP relay (`verify_ws_token()`, close `1008` on invalid token/IP) supporting direct TCP or optional Paramiko `direct-tcpip` SSH tunneling.
+
 ### Network Diagnostics Tools
 - **Wake-on-LAN**: `POST /tools/wol` (`{ mac, broadcast?, port? }`): Broadcasts a 102-byte UDP Wake-on-LAN magic packet.
 - **ICMP Ping**: `POST /tools/ping` (`{ ip, count? }`): Runs a bounded (`1–5` packet) ICMP ping and returns `reachable`, `packet_loss_pct`, and `min/avg/max_ms`.

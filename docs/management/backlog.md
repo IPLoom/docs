@@ -63,6 +63,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [x] **Reconcile UI framework direction**: Standardized on PrimeVue 4 + Tailwind (`ui/package.json`, `architecture.md`, `AGENTS.md`).
 - [x] **Monochrome theme parity & UX pass** (ADR-012): PrimeVue preset/focus rings/indigo purge, `ErrorBanner` (Occupancy, Dashboard, Topology) + skeletons (Occupancy), aria-labels on icon buttons, Settings unsaved-changes modal, URL-synced Device filters, clickable Dashboard KPIs, keyboard nav in global search, `DeviceTable` badge decluttering, bulk device actions (Trust/Delete).
 - [x] **Dedicated SSH workspace** (`/ssh`): multi-tab terminals, SSH key + OpenSSH cert auth, encrypted saved credentials, Device Details deep-link, `test_ssh_workspace.py`, recursive confirmed folder upload, and per-host remote (`localStorage`) + local (`IndexedDB`) folder persistence.
+- [x] **VNC & RDP in SSH workspace** (`ADR-015`, `test_remote_profiles.py`, `rdpLauncher.test.js`): additive `SSH | VNC | RDP` filter pills on `/ssh`, `remote_profiles` encrypted shared credential store, in-browser `@novnc/novnc` VNC viewer with optional Paramiko `direct-tcpip` SSH tunneling + saved SSH password helper, and native RDP launcher (`.rdp` download + `rdp://` URI + Copy Password).
 - [x] **Device Lifecycle & Stale Cleanup** (`/devices/lifecycle`, `test_device_lifecycle.py`): configurable `stale_device_days` threshold (default `20`, `0` = off) in Settings → General, `GET /api/v1/devices/lifecycle`, direct-link TopBar `X New · Y Stale` pill, fleet facts & age distribution, and bulk stale removal.
 - [x] **UI Polish**: sleek global thin scrollbars (`ui/src/style.css`) and Settings pinned above the sidebar Collapse/Expand toggle (`Layout.vue`).
 - [x] **Roadmap Features #1–#13** (`test_alerts_and_digest.py`, `test_roadmap_features.py`):
@@ -81,6 +82,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 ### Future Enhancements
 - [ ] **Native IPLoom MCP Server & Scoped API Tokens**: Expose read-only & opt-in action tools (device status, presence, WAN health, WoL, block/unblock, scan trigger) over MCP for Alberto Home Butler and AI assistants, backed by SHA-256 hashed scoped API tokens (`read` | `admin`) in `api_tokens`.
 - [ ] **Theme Engine**: User-selectable accent themes (Indigo, Emerald, Rose).
+- [ ] **Optional `guacd` sidecar for in-browser RDP**: Add opt-in `GUACD_HOST` integration for full in-browser RDP sessions when users enable the sidecar container (keeping core image slim).
 
 ---
 

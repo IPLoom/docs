@@ -89,3 +89,30 @@ Double-click any remote text file (or click its **Edit** icon) — or create one
 - **Safety Guards:** Detects binary files (NUL-byte probe) and enforces a 2 MB text-edit cap (pointing to Download instead), plus an inline unsaved-changes discard warning if you close while dirty.
 
 ![Inline Syntax-Highlighted Remote File Editor](../img/ssh-file-editor.png)
+
+---
+
+## 6. VNC & RDP Remote Access
+
+The hosts sidebar merges **SSH**, **VNC**, and **RDP** into one unified host list with inline protocol chips (`SSH` / `VNC` / `RDP`) and a protocol selector on the custom host form — no extra container dependencies or Raspberry Pi memory bloat.
+
+### In-Browser VNC (`@novnc/novnc`)
+- **Auto-Discovery:** Lists devices with TCP ports `5900–5909` or services matching `vnc` / `rfb`, plus any custom host with saved VNC credentials.
+- **Direct WS↔TCP Relay:** Connects through `/api/v1/remote/ws/vnc` (validated with `verify_ws_token()`, closing unauthorized or invalid-IP sockets with `1008`, with `TCP_NODELAY` enabled for low-latency input).
+- **Optional VNC-over-SSH Tunnel:** When a matching saved `ssh_profiles` entry exists for the host, enable **Tunnel via SSH** to forward traffic over a Paramiko `direct-tcpip` channel to `127.0.0.1:<vnc_port>` (reusing saved SSH password or key credentials). Open the host in the **SSH** tab once first to trust its host key.
+- **Shared Encrypted Credentials:** Opt in to **Save credentials (shared, encrypted)** when authenticating. For OS/PAM-auth VNC servers (e.g., macOS Screen Sharing, TigerVNC PAM), an optional **Use saved SSH password** button appears when the matching SSH profile uses password auth.
+- **Viewer Controls:** Live status dot (plus an **SSH Tunnel** lock badge when tunneled), **HQ / Fast** quality-compression toggle, **Paste** text helper (`clipboardPasteFrom`), **Fit** scaling toggle, **Ctrl+Alt+Del**, **Fullscreen**, and **Disconnect / Reconnect**.
+
+![VNC Viewer — In-Browser Remote Desktop Tab](../img/ssh-vnc-viewer.png)
+
+### Native RDP Launcher (`.rdp` Download & `rdp://`)
+- **Auto-Discovery:** Lists devices with TCP port `3389` or services matching `ms-wbt-server` / `rdp`, plus any custom host with saved RDP credentials.
+- **Saved Shared Credentials:** Store optional **Username**, **Domain**, and **Password** (Fernet-encrypted in `remote_profiles`). Passwords are **never** embedded in `.rdp` files or `rdp://` URIs.
+- **Download `.rdp`:** Generates a standard `.rdp` file (`full address`, `username`, `smart sizing`, clipboard redirection, `prompt for credentials:i:1`) — works out of the box on Windows `mstsc.exe`.
+- **Open in App (`rdp://`):** Launches native clients directly where registered (macOS/iOS/Android Windows App, Linux Remmina).
+- **Copy Password:** When a password is saved or entered, click **Copy** to copy it to the clipboard before launching.
+
+![RDP Connect Modal — .rdp Download & rdp:// Launch](../img/ssh-rdp-modal.png)
+
+> [!NOTE]
+> Stock Windows 10/11 does not register the `rdp://` protocol handler by default. Use **Download `.rdp`** for zero-setup launch with `mstsc.exe`.
