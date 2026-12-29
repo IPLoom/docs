@@ -78,6 +78,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
 - [ ] **Schedule Management**: Touch-optimized heatmap for access windows.
 - [ ] **Functional Quick Actions**: "Scan Now" and "Security Audit" triggers from mobile UI.
 - [ ] **Dynamic Integration Status**: Sync AdGuard, OpenWrt, and MQTT status badges with live backend state.
+- [ ] **Remote Connections (SSH / VNC / RDP)**: Reuse `/api/v1/ssh/*` and `/api/v1/remote/*` endpoints on mobile — launch `rdp://` (Windows App) and `vnc://` natively via `url_launcher` (plus optional in-app VNC via WS proxy/tunnel), copy saved encrypted passwords via `reveal-password`, and SSH via `dartssh2` + `xterm`.
 
 ### Future Enhancements
 - [ ] **Native IPLoom MCP Server & Scoped API Tokens**: Expose read-only & opt-in action tools (device status, presence, WAN health, WoL, block/unblock, scan trigger) over MCP for Alberto Home Butler and AI assistants, backed by SHA-256 hashed scoped API tokens (`read` | `admin`) in `api_tokens`.
