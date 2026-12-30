@@ -55,6 +55,7 @@ All 18 tools strictly reuse existing IPLoom services with bounded queries:
 | `get_integration_health` | `enabled`/`verified`/`last_sync`/`last_run` for configured integrations |
 | `get_connectivity_events` | Recent online/offline transitions (optionally filtered by `device_id`) |
 | `list_scans` | Recent discovery scans and status |
+| `ping_host` | Bounded ICMP ping (`1–4` packets) returning reachability, packet loss %, and min/avg/max ms |
 
 ---
 
