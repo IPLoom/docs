@@ -31,9 +31,9 @@ IPLoom includes a native **Model Context Protocol (MCP)** server powered by the 
 
 ---
 
-## 2. Exposed Read-Only Tools (18)
+## 2. Exposed Read-Only Tools (20)
 
-All 18 tools strictly reuse existing IPLoom services with bounded queries:
+All 20 tools strictly reuse existing IPLoom services with bounded queries:
 
 | Tool | Purpose |
 | :--- | :--- |
@@ -48,6 +48,7 @@ All 18 tools strictly reuse existing IPLoom services with bounded queries:
 | `list_service_monitors` | Local HTTP(S)/TCP/TLS monitor status, 24h uptime %, and TLS days left |
 | `get_security_score` | Network Health Score (`0–100`, grade `A–D`) and remediation counts |
 | `get_traffic_summary` | Total download/upload bytes, avg per active device, peak hour, and top consumers |
+| `get_app_data_usage` | Per-domain/app flow byte rollups mapped from DNS + OpenWrt `conntrack` |
 | `get_dns_summary` | DNS totals, block rate, avg latency, top queried/blocked domains (**with top caller**), and top clients |
 | `get_dns_anomalies` | Active DNS threats (NXDOMAIN/DGA, tunneling, beaconing, DoH bypass, volume spikes) |
 | `get_usage_peak_hours` | Top peak day×hour slots for `traffic`, `dns`, or `flaps` |
