@@ -10,6 +10,7 @@ IPLoom uses a **"Pull" model**, connecting to your router via its JSON-RPC API (
 - **Traffic Monitoring**: Tracks Download/Upload usage per device (requires `nlbwmon`) for **all** devices, including Static IPs.
 - **Per-App / Per-Website Byte Tracking**: Combines OpenWrt `conntrack -L` flow counters (`nf_conntrack_acct=1`) with AdGuard Home's DNS-answer IP cache to show real byte totals per app/domain in **Analytics → Traffic → Data by App & Website** (Web & Mobile).
 - **Lease Tracking**: Shows when a device's IP lease will expire.
+- **DHCP Reservations & Lease Release**: From a device's detail page (**IP Allocation**), manage router DHCP reservations (**Reserve on Router** / **Change IP** / **Remove Lease**) and clear stale active leases (**Release DHCP** / **Release Old DHCP Lease** via `POST /api/v1/devices/{device_id}/release-dhcp`, which removes matching entries from OpenWrt's dnsmasq leasefile and restarts `dnsmasq`). These actions are only shown when the OpenWrt integration is enabled.
 - **Static IP Support**: Automatically correlates traffic data for devices with Static IPs by looking them up in the local database.
 - **Immediate Device Blocking**: Cut off internet access instantly using firewall rules and connection flushing.
 - **Internet Access Scheduling**: Automate blocking windows with a visual heatmap and drag-to-select interface (see [Internet Access Scheduling](../features/access-scheduling.md)).

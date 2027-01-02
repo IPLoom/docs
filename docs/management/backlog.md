@@ -38,6 +38,7 @@ Centralized backlog for all IPLoom repositories (`IPLoom-Home-Network-Management
   - `classification.py` (CRUD), `events.py`, `logs.py`, `task_events.py`, `notifications.py` (REST + WS), `topology.py`, `assets.py` (upload/list/delete), `system.py` (`/constants`), `mqtt.py` (`/status`, `/test`), `ssh.py` (WS auth + TOFU), `discovery.py` (`/scan`).
 - [x] **Fill remaining partial test coverage** (`test_coverage_gaps.py`, `test_wave5_polish_and_coverage.py`):
   - `internet_schedules.py` CRUD, `internet_quotas.py` (`/status`, `/reset`, `DELETE`), `analytics.py` (`/security/*`, `/dns/*`, `/summary`), `devices.py` (`PUT`, `/onboard`, `/access-status`, `/lookup-vendor`, `/merge`), `auth.py` (`/onboarding-complete`), `integrations/*` data, `/verify`, `/sync` overlap guard, OpenWrt `/reserve`, `services/policy.py` priority resolution.
+- [ ] **OpenWrt stale DHCP lease precedence**: In `backend/app/services/integrations/openwrt.py`, `sync()` populates `dhcp_map` from `get_dhcp_leases()` before `arp_map` and prefers `lease["ip"]` over `static_leases[mac]["ip"]` — so a device switched to a new static IP keeps showing/reverting to its old dynamic IP until the old DHCP lease expires (or is released via **Release DHCP** on Device Details). Also consider preferring the newest/non-lease IP when `getHostHints` returns multiple IPv4s.
 
 ---
 
